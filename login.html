@@ -6,382 +6,293 @@
   <title>SMA Portal - SMA Negeri 30 Halmahera Selatan</title>
   <link rel="icon" type="image/png" href="logo.png">
   <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <!-- FontAwesome CDN for Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- Google Fonts (Inter & Poppins) -->
+  <!-- Google Fonts (Poppins) -->
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body {
-      font-family: 'Poppins', sans-serif;
-      background-color: #f6f3e7;
+    :root{ --navy:#031b3e; --navy2:#0a2a56; --gold:#f39c12; --cream:#f6f3e7; }
+    body{ font-family:'Poppins', sans-serif; background:var(--cream); }
+    .bg-navy{ background:linear-gradient(160deg, var(--navy), var(--navy2)); }
+    .text-navy{ color:var(--navy); }
+    .text-gold{ color:var(--gold); }
+    .bg-gold{ background:var(--gold); }
+
+    .mockup{ perspective:1200px; }
+    .mockup-window{
+      transition:transform .25s ease;
+      transform-style:preserve-3d;
+      box-shadow:0 40px 70px -20px rgba(0,0,0,.5);
     }
-    .bg-navy {
-      background-color: #031b3e;
-    }
-    .text-navy {
-      color: #031b3e;
-    }
-    .text-gold {
-      color: #f39c12;
-    }
-    .bg-gold {
-      background-color: #f39c12;
-    }
-    .role-tab.active {
-      color: #031b3e;
-    }
-    .text-pop {
-      text-shadow: 0 1px 2px rgba(0,0,0,0.55), 0 0 10px rgba(0,0,0,0.25);
+    .mock-dot{ width:9px; height:9px; border-radius:50%; }
+    .mock-nav-item{ height:9px; border-radius:5px; background:rgba(255,255,255,0.14); }
+    .mock-nav-item.active{ background:var(--gold); }
+    .mock-card{ background:#fff; border-radius:10px; }
+    .mock-bar{ height:7px; border-radius:4px; background:#e5e1d4; }
+
+    .role-tab{ transition:all .2s ease; }
+    .role-tab.active{ background:var(--navy); color:#fff; box-shadow:0 8px 16px -6px rgba(3,27,62,.5); }
+    .role-tab:not(.active):hover{ background:#f1efe6; }
+
+    .field{ transition:box-shadow .2s ease, border-color .2s ease; }
+    .field:focus-within{ border-color:var(--gold); box-shadow:0 0 0 4px rgba(243,156,18,.18); }
+
+    .btn-login{ background:var(--gold); color:var(--navy); transition:transform .15s ease, box-shadow .2s ease, opacity .15s ease; }
+    .btn-login:hover{ transform:translateY(-2px); box-shadow:0 14px 24px -8px rgba(243,156,18,.5); }
+    .btn-login:active{ transform:translateY(0) scale(.97); }
+
+    @keyframes blink{ 0%,100%{opacity:1;} 50%{opacity:.3;} }
+    .live-dot{ animation:blink 1.6s ease-in-out infinite; }
+
+    @media (max-width: 1023px){
+      .mockup{ display:none; }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between p-4 md:p-8">
+<body class="min-h-screen flex items-center justify-center p-4 md:p-8">
+<div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
 
-  <!-- Container Utama -->
-  <div class="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center flex-grow">
-    
-    <!-- SISI KIRI: Banner & Ilustrasi -->
-    <div class="lg:col-span-7 bg-navy text-white rounded-3xl p-8 lg:p-12 relative overflow-hidden flex flex-col justify-between min-h-[650px] shadow-xl">
-      
-      <!-- Hiasan Lengkungan Kuning (Seni Latar Belakang) -->
-      <div class="absolute -top-16 -left-16 w-64 h-64 border-[30px] border-amber-400 rounded-full opacity-30 pointer-events-none"></div>
-      <div class="absolute top-0 right-0 w-80 h-80 bg-amber-400 rounded-bl-full opacity-90 -z-0"></div>
-
-      <div class="relative z-10">
-        <!-- Logo & Header -->
-        <div class="flex items-center gap-4 mb-10">
-          <div class="w-14 h-14 bg-amber-400 rounded-full flex items-center justify-center p-1 border-2 border-white shadow">
-            <!-- Placeholder Logo Sekolah -->
-            <img src="logo.png" alt="Logo Sekolah" class="w-full h-full object-cover rounded-full" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='block';">
-            <i class="fa-solid fa-school text-navy text-2xl" id="logoFallback" style="display:none;"></i>
-          </div>
-          <div>
-            <h1 class="text-2xl font-bold tracking-wide"><span class="text-amber-400 text-pop">Portal</span></h1>
-            <p class="text-xs text-gray-300">SMA Negeri 30 Halmahera Selatan</p>
-          </div>
-        </div>
-
-        <!-- Judul Utama -->
-        <div class="max-w-md my-6">
-          <h2 class="text-4xl lg:text-5xl font-extrabold leading-tight mb-4">
-            Satu Portal,<br>
-            Untuk <span class="text-amber-400 text-pop">Semua.</span>
-          </h2>
-          <p class="text-gray-300 text-sm font-normal leading-relaxed">
-            Akses informasi dan layanan sekolah dalam satu genggaman.
-          </p>
-        </div>
+  <!-- KIRI: mockup produk -->
+  <div class="lg:col-span-7 bg-navy rounded-[28px] p-10 lg:p-14 relative overflow-hidden min-h-[560px] flex flex-col justify-center">
+    <div class="flex items-center gap-3 mb-8">
+      <div class="w-11 h-11 bg-gold rounded-xl flex items-center justify-center overflow-hidden">
+        <img src="logo.png" alt="Logo Sekolah" class="w-full h-full object-cover" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='block';">
+        <i class="fa-solid fa-school text-navy" id="logoFallback" style="display:none;"></i>
       </div>
-
-      <!-- Area Ilustrasi (Visual Karakter) -->
-      <div class="relative z-10 my-4 flex justify-center items-center">
-        <!-- Pengganti Gambar Ilustrasi -->
-        <div class="w-full max-w-md h-48 bg-navy/50 backdrop-blur-sm rounded-2xl border border-white/10 flex items-center justify-center gap-6 p-4">
-          <i class="fa-solid fa-user-graduate text-6xl text-amber-400"></i>
-          <i class="fa-solid fa-chalkboard-user text-6xl text-white"></i>
-          <i class="fa-solid fa-laptop-code text-6xl text-amber-400"></i>
-        </div>
+      <div>
+        <div class="font-bold text-base tracking-wide text-gold">PORTAL</div>
+        <div class="text-[10px] text-gray-300">SMA Negeri 30 Halmahera Selatan</div>
       </div>
-
-      <!-- Fitur Utama (3 Kolom Bawah) -->
-      <div class="relative z-10 grid grid-cols-3 gap-4 border-t border-white/10 pt-6 mt-4">
-        <!-- Fitur 1 -->
-        <div class="flex flex-col items-start gap-2">
-          <div class="w-8 h-8 rounded-full bg-amber-400/20 text-amber-400 flex items-center justify-center">
-            <i class="fa-solid fa-shield-halved text-sm"></i>
-          </div>
-          <h4 class="font-semibold text-xs text-white">Aman & Terpercaya</h4>
-          <p class="text-[10px] text-gray-300 leading-tight">Data Anda terlindungi dengan sistem keamanan berlapis.</p>
-        </div>
-
-        <!-- Fitur 2 -->
-        <div class="flex flex-col items-start gap-2">
-          <div class="w-8 h-8 rounded-full bg-amber-400/20 text-amber-400 flex items-center justify-center">
-            <i class="fa-solid fa-users text-sm"></i>
-          </div>
-          <h4 class="font-semibold text-xs text-white">Untuk Semua</h4>
-          <p class="text-[10px] text-gray-300 leading-tight">Admin, Guru, BK, Tendik, Siswa, dan Orang Tua.</p>
-        </div>
-
-        <!-- Fitur 3 -->
-        <div class="flex flex-col items-start gap-2">
-          <div class="w-8 h-8 rounded-full bg-amber-400/20 text-amber-400 flex items-center justify-center">
-            <i class="fa-solid fa-clock-rotate-left text-sm"></i>
-          </div>
-          <h4 class="font-semibold text-xs text-white">Akses Kapan Saja</h4>
-          <p class="text-[10px] text-gray-300 leading-tight">Informasi dan layanan sekolah tersedia 24/7.</p>
-        </div>
-      </div>
-
     </div>
+    <h2 class="text-white text-3xl lg:text-4xl font-extrabold leading-tight mb-8 max-w-sm">
+      Kelola sekolah,<br>lihat semuanya <span class="text-gold">di satu layar.</span>
+    </h2>
 
-
-    <!-- SISI KANAN: Form Login Card -->
-    <div class="lg:col-span-5 flex justify-center">
-      <div class="bg-white rounded-3xl p-8 lg:p-10 shadow-2xl w-full max-w-md border border-gray-100">
-        
-        <!-- Header Form -->
-        <div class="text-center mb-6">
-          <h3 class="text-2xl font-bold text-navy mb-1">Masuk Sebagai</h3>
+    <div class="mockup">
+      <div class="mockup-window bg-[#0d1f3d] rounded-2xl p-4 max-w-md border border-white/10" id="mockWin">
+        <div class="flex items-center gap-1.5 mb-4">
+          <div class="mock-dot bg-red-400/70"></div><div class="mock-dot bg-amber-300/70"></div><div class="mock-dot bg-green-400/70"></div>
+          <div class="ml-auto flex items-center gap-1 text-[9px] text-gray-400"><span class="w-1.5 h-1.5 rounded-full bg-green-400 live-dot"></span>live</div>
         </div>
-
-        <!-- Tab Peran + Garis Penanda -->
-        <div class="mb-7">
-          <div class="relative" id="roleTabWrap">
-            <div class="grid grid-cols-6 gap-1" id="roleTabs">
-              <button type="button" class="role-tab flex flex-col items-center gap-1 py-1.5 text-gray-400 transition" data-role="Admin">
-                <i class="fa-solid fa-user-shield text-base"></i>
-                <span class="text-[9px] font-semibold leading-none">Admin</span>
-              </button>
-              <button type="button" class="role-tab flex flex-col items-center gap-1 py-1.5 text-gray-400 transition" data-role="Guru">
-                <i class="fa-solid fa-chalkboard-user text-base"></i>
-                <span class="text-[9px] font-semibold leading-none">Guru</span>
-              </button>
-              <button type="button" class="role-tab flex flex-col items-center gap-1 py-1.5 text-gray-400 transition" data-role="BK">
-                <i class="fa-solid fa-comments text-base"></i>
-                <span class="text-[9px] font-semibold leading-none">BK</span>
-              </button>
-              <button type="button" class="role-tab flex flex-col items-center gap-1 py-1.5 text-gray-400 transition" data-role="Tendik">
-                <i class="fa-solid fa-briefcase text-base"></i>
-                <span class="text-[9px] font-semibold leading-none">Tendik</span>
-              </button>
-              <button type="button" class="role-tab flex flex-col items-center gap-1 py-1.5 text-gray-400 transition" data-role="Siswa">
-                <i class="fa-solid fa-user-graduate text-base"></i>
-                <span class="text-[9px] font-semibold leading-none">Siswa</span>
-              </button>
-              <button type="button" class="role-tab flex flex-col items-center gap-1 py-1.5 text-gray-400 transition" data-role="OrangTua">
-                <i class="fa-solid fa-people-roof text-base"></i>
-                <span class="text-[9px] font-semibold leading-none">Ortu</span>
-              </button>
-            </div>
-            <div class="absolute left-0 -bottom-0.5 h-[3px] bg-amber-400 rounded-full transition-all duration-300 ease-out" id="roleUnderline" style="width:0"></div>
+        <div class="flex gap-3">
+          <div class="w-16 flex flex-col gap-2 pt-1">
+            <div class="mock-nav-item active"></div>
+            <div class="mock-nav-item"></div>
+            <div class="mock-nav-item"></div>
+            <div class="mock-nav-item"></div>
+          </div>
+          <div class="flex-1 grid grid-cols-2 gap-2">
+            <div class="mock-card p-2.5 col-span-2"><div class="mock-bar w-1/3 mb-2"></div><div class="mock-bar w-2/3"></div></div>
+            <div class="mock-card p-2.5"><i class="fa-solid fa-user-graduate text-gold text-sm mb-1"></i><div class="mock-bar w-1/2"></div></div>
+            <div class="mock-card p-2.5"><i class="fa-solid fa-chalkboard-user text-gold text-sm mb-1"></i><div class="mock-bar w-1/2"></div></div>
+            <div class="mock-card p-2.5 col-span-2"><div class="mock-bar w-full mb-1.5"></div><div class="mock-bar w-5/6 mb-1.5"></div><div class="mock-bar w-2/3"></div></div>
           </div>
         </div>
-
-        <input type="hidden" id="selectedRole" value="Admin">
-
-        <!-- Form Input -->
-        <form class="space-y-5" id="formLogin" onsubmit="event.preventDefault(); prosesLogin();">
-          
-          <!-- Input Username -->
-          <div>
-            <label class="block text-xs font-semibold text-navy mb-2">Username</label>
-            <div class="relative">
-              <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400">
-                <i class="fa-regular fa-user text-sm"></i>
-              </span>
-              <input type="text" id="usernameInput" placeholder="Masukkan username" 
-                class="w-full pl-10 pr-4 py-3 text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-navy transition">
-            </div>
-          </div>
-
-          <!-- Input Password -->
-          <div>
-            <label class="block text-xs font-semibold text-navy mb-2">Password</label>
-            <div class="relative">
-              <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400">
-                <i class="fa-solid fa-lock text-sm"></i>
-              </span>
-              <input type="password" id="passwordInput" placeholder="Masukkan password" 
-                class="w-full pl-10 pr-10 py-3 text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-navy transition">
-              <button type="button" onclick="togglePassword()" class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 hover:text-gray-600">
-                <i class="fa-regular fa-eye text-sm" id="eyeIcon"></i>
-              </button>
-            </div>
-            <!-- Lupa Password Link -->
-            <div class="text-right mt-2">
-              <a href="#" class="text-xs font-medium text-blue-600 hover:underline">Lupa Password?</a>
-            </div>
-          </div>
-
-          <!-- Tombol Login -->
-          <button type="submit" id="btnLogin" class="w-full bg-navy hover:bg-slate-900 text-white font-semibold py-3.5 rounded-xl transition shadow-md flex items-center justify-center gap-2 mt-4">
-            <i class="fa-solid fa-right-to-bracket text-sm" id="btnIcon"></i>
-            <span id="btnText">Login</span>
-          </button>
-          <p class="text-center text-xs text-red-500 mt-3" id="loginMsg"></p>
-        </form>
-
-        <!-- Divider Atau -->
-        <div class="relative my-6 text-center">
-          <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-gray-200"></div></div>
-          <span class="relative bg-white px-3 text-xs text-gray-400">atau</span>
-        </div>
-
-        <!-- Link Kunjungi Website Utama -->
-        <div class="flex items-center justify-center gap-3 p-3 bg-gray-50 rounded-xl border border-gray-100 text-xs">
-          <i class="fa-solid fa-globe text-navy text-lg"></i>
-          <div>
-            <span class="text-gray-600">Kunjungi </span>
-            <a href="https://www.sman30halsel.sch.id" target="_blank" class="text-blue-600 font-semibold hover:underline">
-              website utama sekolah
-            </a>
-            <div class="text-[11px] text-gray-400 flex items-center gap-1">
-              www.sman30halsel.sch.id 
-              <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
-            </div>
-          </div>
-        </div>
-
       </div>
     </div>
 
+    <div class="grid grid-cols-3 gap-4 mt-8 max-w-md">
+      <div class="text-gray-300 text-[11px]"><i class="fa-solid fa-shield-halved text-gold mr-1"></i>Aman</div>
+      <div class="text-gray-300 text-[11px]"><i class="fa-solid fa-users text-gold mr-1"></i>6 Peran</div>
+      <div class="text-gray-300 text-[11px]"><i class="fa-solid fa-bolt text-gold mr-1"></i>Real-time</div>
+    </div>
   </div>
 
-  <!-- Footer -->
-  <footer class="text-center text-xs text-gray-500 py-4 mt-6">
-    © 2026 SMA Negeri 30 Halmahera Selatan. All rights reserved.
-  </footer>
+  <!-- KANAN: form login -->
+  <div class="lg:col-span-5">
+    <div class="bg-white rounded-3xl p-8 lg:p-10 shadow-xl border border-gray-100 max-w-md mx-auto">
+      <h3 class="text-2xl font-bold text-navy mb-1">Masuk Sebagai</h3>
+      <p class="text-xs text-gray-400 mb-6">Pilih peran lalu masukkan akun Anda</p>
 
-  <!-- Script Toggle Password -->
-  <script>
-    function togglePassword() {
-      const passwordInput = document.getElementById('passwordInput');
-      const eyeIcon = document.getElementById('eyeIcon');
-      
-      if (passwordInput.type === 'password') {
-        passwordInput.type = 'text';
-        eyeIcon.classList.remove('fa-eye');
-        eyeIcon.classList.add('fa-eye-slash');
-      } else {
-        passwordInput.type = 'password';
-        eyeIcon.classList.remove('fa-eye-slash');
-        eyeIcon.classList.add('fa-eye');
-      }
-    }
-  </script>
+      <div class="grid grid-cols-3 gap-2 mb-6" id="roleTabs">
+        <button type="button" class="role-tab active flex flex-col items-center gap-1 py-2.5 rounded-xl text-gray-400 text-[10px] font-semibold" data-role="Admin"><i class="fa-solid fa-user-shield"></i>Admin</button>
+        <button type="button" class="role-tab flex flex-col items-center gap-1 py-2.5 rounded-xl text-gray-400 text-[10px] font-semibold" data-role="Guru"><i class="fa-solid fa-chalkboard-user"></i>Guru</button>
+        <button type="button" class="role-tab flex flex-col items-center gap-1 py-2.5 rounded-xl text-gray-400 text-[10px] font-semibold" data-role="BK"><i class="fa-solid fa-comments"></i>BK</button>
+        <button type="button" class="role-tab flex flex-col items-center gap-1 py-2.5 rounded-xl text-gray-400 text-[10px] font-semibold" data-role="Tendik"><i class="fa-solid fa-briefcase"></i>Tendik</button>
+        <button type="button" class="role-tab flex flex-col items-center gap-1 py-2.5 rounded-xl text-gray-400 text-[10px] font-semibold" data-role="Siswa"><i class="fa-solid fa-user-graduate"></i>Siswa</button>
+        <button type="button" class="role-tab flex flex-col items-center gap-1 py-2.5 rounded-xl text-gray-400 text-[10px] font-semibold" data-role="OrangTua"><i class="fa-solid fa-people-roof"></i>Ortu</button>
+      </div>
 
-  <!-- Script Tab Peran + Garis Penanda -->
-  <script>
-    function pindahUnderline(btn) {
-      const wrap = document.getElementById('roleTabWrap');
-      const underline = document.getElementById('roleUnderline');
-      const rectBtn = btn.getBoundingClientRect();
-      const rectWrap = wrap.getBoundingClientRect();
-      underline.style.width = rectBtn.width + 'px';
-      underline.style.transform = `translateX(${rectBtn.left - rectWrap.left}px)`;
-    }
+      <input type="hidden" id="selectedRole" value="Admin">
 
-    const roleTabs = document.querySelectorAll('.role-tab');
-    roleTabs.forEach(btn => {
-      btn.addEventListener('click', () => {
-        roleTabs.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('selectedRole').value = btn.dataset.role;
-        pindahUnderline(btn);
-      });
+      <form class="space-y-4" id="formLogin" onsubmit="event.preventDefault(); prosesLogin();">
+        <div class="field flex items-center gap-3 border border-gray-200 rounded-xl px-4 py-3">
+          <i class="fa-regular fa-user text-gray-400"></i>
+          <input type="text" id="usernameInput" placeholder="Username" class="flex-1 outline-none text-sm bg-transparent">
+        </div>
+        <div class="field flex items-center gap-3 border border-gray-200 rounded-xl px-4 py-3">
+          <i class="fa-solid fa-lock text-gray-400"></i>
+          <input type="password" id="passwordInput" placeholder="Password" class="flex-1 outline-none text-sm bg-transparent">
+          <button type="button" onclick="togglePassword()" class="text-gray-400 hover:text-gray-600">
+            <i class="fa-regular fa-eye text-sm" id="eyeIcon"></i>
+          </button>
+        </div>
+        <div class="text-right -mt-2"><a href="#" class="text-xs font-medium text-blue-600 hover:underline">Lupa Password?</a></div>
+        <button type="submit" id="btnLogin" class="btn-login w-full font-semibold py-3.5 rounded-xl flex items-center justify-center gap-2 mt-1">
+          <i class="fa-solid fa-right-to-bracket text-sm" id="btnIcon"></i>
+          <span id="btnText">Login</span>
+        </button>
+        <p class="text-center text-xs text-red-500 mt-1" id="loginMsg"></p>
+      </form>
+
+      <div class="flex items-center gap-3 mt-6 p-3 bg-gray-50 rounded-xl border border-gray-100 text-xs">
+        <i class="fa-solid fa-globe text-navy text-lg"></i>
+        <div>
+          <span class="text-gray-600">Kunjungi </span>
+          <a href="https://www.sman30halsel.sch.id" target="_blank" class="text-blue-600 font-semibold hover:underline">website utama sekolah</a>
+          <div class="text-[11px] text-gray-400 flex items-center gap-1">
+            www.sman30halsel.sch.id <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="text-center text-xs text-gray-500 mt-6">© 2026 SMA Negeri 30 Halmahera Selatan. All rights reserved.</p>
+  </div>
+</div>
+
+<!-- Tilt ringan untuk mockup (nonaktif otomatis di layar kecil karena mockup disembunyikan) -->
+<script>
+  const mockWin = document.getElementById('mockWin');
+  if (mockWin) {
+    document.addEventListener('mousemove', (e) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 10;
+      const y = (e.clientY / window.innerHeight - 0.5) * -10;
+      mockWin.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
     });
+  }
+</script>
 
-    // Set posisi awal garis ke tab pertama (Admin) saat halaman dimuat
-    window.addEventListener('load', () => {
-      const tabPertama = roleTabs[0];
-      tabPertama.classList.add('active');
-      pindahUnderline(tabPertama);
-    });
-  </script>
-
-  <!-- Script Login (JSONP ke Code.gs) -->
-  <script>
-    const EXEC_URL = 'https://script.google.com/macros/s/AKfycbwLW8XdWVgQb3CMR1xz1V8CEDMm3e4ZhaGDZCNGZsiqvnGrhLfxSfeKtND-mKhyd-pS/exec';
-
-    const DASHBOARD_BY_ROLE = {
-      'Admin': 'admin.html',
-      'Guru': 'guru.html',
-      'BK': 'bk.html',
-      'Tendik': 'tendik.html',
-      'Siswa': 'siswa.html',
-      'OrangTua': 'ortu.html'
-    };
-
-    // Kalau sudah login sebelumnya, langsung lempar ke dashboard-nya
-    (function cekSesiSebelumnya() {
-      const sesi = localStorage.getItem('portalSmaSesi');
-      if (sesi) {
-        const data = JSON.parse(sesi);
-        const tujuan = DASHBOARD_BY_ROLE[data.role];
-        if (tujuan) window.location.href = tujuan;
-      }
-    })();
-
-    function jsonpCall(action, params) {
-      return new Promise((resolve, reject) => {
-        const callbackName = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
-        const script = document.createElement('script');
-        window[callbackName] = (result) => {
-          resolve(result);
-          delete window[callbackName];
-          script.remove();
-        };
-        const query = new URLSearchParams({ action, callback: callbackName, ...params }).toString();
-        script.src = EXEC_URL + '?' + query;
-        script.onerror = () => reject(new Error('Gagal terhubung ke server'));
-        document.body.appendChild(script);
-      });
+<!-- Script Toggle Password -->
+<script>
+  function togglePassword() {
+    const passwordInput = document.getElementById('passwordInput');
+    const eyeIcon = document.getElementById('eyeIcon');
+    if (passwordInput.type === 'password') {
+      passwordInput.type = 'text';
+      eyeIcon.classList.remove('fa-eye');
+      eyeIcon.classList.add('fa-eye-slash');
+    } else {
+      passwordInput.type = 'password';
+      eyeIcon.classList.remove('fa-eye-slash');
+      eyeIcon.classList.add('fa-eye');
     }
+  }
+</script>
 
-    async function prosesLogin() {
-      const username = document.getElementById('usernameInput').value.trim();
-      const password = document.getElementById('passwordInput').value;
-      const btn = document.getElementById('btnLogin');
-      const btnText = document.getElementById('btnText');
-      const btnIcon = document.getElementById('btnIcon');
-      const msg = document.getElementById('loginMsg');
+<!-- Script Tab Peran -->
+<script>
+  const roleTabs = document.querySelectorAll('.role-tab');
+  roleTabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      roleTabs.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('selectedRole').value = btn.dataset.role;
+    });
+  });
+</script>
 
-      msg.textContent = '';
-      btn.disabled = true;
-      btn.classList.add('opacity-70');
-      btnText.textContent = 'Memeriksa...';
-      btnIcon.className = 'fa-solid fa-spinner fa-spin text-sm';
+<!-- Script Login (JSONP ke Code.gs) -->
+<script>
+  const EXEC_URL = 'https://script.google.com/macros/s/AKfycbwLW8XdWVgQb3CMR1xz1V8CEDMm3e4ZhaGDZCNGZsiqvnGrhLfxSfeKtND-mKhyd-pS/exec';
 
-      try {
-        const hasil = await jsonpCall('login', { username, password });
+  const DASHBOARD_BY_ROLE = {
+    'Admin': 'admin.html',
+    'Guru': 'guru.html',
+    'BK': 'bk.html',
+    'Tendik': 'tendik.html',
+    'Siswa': 'siswa.html',
+    'OrangTua': 'ortu.html'
+  };
 
-        if (!hasil.success) {
-          msg.textContent = hasil.error || 'Login gagal';
-          btn.disabled = false;
-          btn.classList.remove('opacity-70');
-          btnText.textContent = 'Login';
-          btnIcon.className = 'fa-solid fa-right-to-bracket text-sm';
-          return;
-        }
+  // Kalau sudah login sebelumnya, langsung lempar ke dashboard-nya
+  (function cekSesiSebelumnya() {
+    const sesi = localStorage.getItem('portalSmaSesi');
+    if (sesi) {
+      const data = JSON.parse(sesi);
+      const tujuan = DASHBOARD_BY_ROLE[data.role];
+      if (tujuan) window.location.href = tujuan;
+    }
+  })();
 
-        let dataTambahan = {};
-        if (hasil.role === 'Siswa') {
-          const profil = await jsonpCall('siswa_profil', { refID: hasil.refID });
-          if (profil.success) {
-            dataTambahan = { kelas: profil.kelas, jenisKelamin: profil.jenisKelamin };
-          }
-        }
+  function jsonpCall(action, params) {
+    return new Promise((resolve, reject) => {
+      const callbackName = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      const script = document.createElement('script');
+      window[callbackName] = (result) => {
+        resolve(result);
+        delete window[callbackName];
+        script.remove();
+      };
+      const query = new URLSearchParams({ action, callback: callbackName, ...params }).toString();
+      script.src = EXEC_URL + '?' + query;
+      script.onerror = () => reject(new Error('Gagal terhubung ke server'));
+      document.body.appendChild(script);
+    });
+  }
 
-        localStorage.setItem('portalSmaSesi', JSON.stringify({
-          username,
-          role: hasil.role,
-          namaLengkap: hasil.namaLengkap,
-          refID: hasil.refID,
-          ...dataTambahan
-        }));
+  async function prosesLogin() {
+    const username = document.getElementById('usernameInput').value.trim();
+    const password = document.getElementById('passwordInput').value;
+    const btn = document.getElementById('btnLogin');
+    const btnText = document.getElementById('btnText');
+    const btnIcon = document.getElementById('btnIcon');
+    const msg = document.getElementById('loginMsg');
 
-        const tujuan = DASHBOARD_BY_ROLE[hasil.role];
-        if (!tujuan) {
-          msg.textContent = 'Role akun tidak dikenali: ' + hasil.role;
-          btn.disabled = false;
-          btn.classList.remove('opacity-70');
-          btnText.textContent = 'Login';
-          btnIcon.className = 'fa-solid fa-right-to-bracket text-sm';
-          return;
-        }
+    msg.textContent = '';
+    btn.disabled = true;
+    btn.style.opacity = '0.7';
+    btnText.textContent = 'Memeriksa...';
+    btnIcon.className = 'fa-solid fa-spinner fa-spin text-sm';
 
-        btnText.textContent = 'Berhasil, mengarahkan...';
-        window.location.href = tujuan;
-      } catch (err) {
-        msg.textContent = 'Tidak bisa terhubung ke server. Cek koneksi internet.';
+    try {
+      const hasil = await jsonpCall('login', { username, password });
+
+      if (!hasil.success) {
+        msg.textContent = hasil.error || 'Login gagal';
         btn.disabled = false;
-        btn.classList.remove('opacity-70');
+        btn.style.opacity = '1';
         btnText.textContent = 'Login';
         btnIcon.className = 'fa-solid fa-right-to-bracket text-sm';
+        return;
       }
+
+      let dataTambahan = {};
+      if (hasil.role === 'Siswa') {
+        const profil = await jsonpCall('siswa_profil', { refID: hasil.refID });
+        if (profil.success) {
+          dataTambahan = { kelas: profil.kelas, jenisKelamin: profil.jenisKelamin };
+        }
+      }
+
+      localStorage.setItem('portalSmaSesi', JSON.stringify({
+        username,
+        role: hasil.role,
+        namaLengkap: hasil.namaLengkap,
+        refID: hasil.refID,
+        ...dataTambahan
+      }));
+
+      const tujuan = DASHBOARD_BY_ROLE[hasil.role];
+      if (!tujuan) {
+        msg.textContent = 'Role akun tidak dikenali: ' + hasil.role;
+        btn.disabled = false;
+        btn.style.opacity = '1';
+        btnText.textContent = 'Login';
+        btnIcon.className = 'fa-solid fa-right-to-bracket text-sm';
+        return;
+      }
+
+      btnText.textContent = 'Berhasil, mengarahkan...';
+      window.location.href = tujuan;
+    } catch (err) {
+      msg.textContent = 'Tidak bisa terhubung ke server. Cek koneksi internet.';
+      btn.disabled = false;
+      btn.style.opacity = '1';
+      btnText.textContent = 'Login';
+      btnIcon.className = 'fa-solid fa-right-to-bracket text-sm';
     }
-  </script>
+  }
+</script>
 </body>
 </html>
