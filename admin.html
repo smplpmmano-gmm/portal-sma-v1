@@ -152,6 +152,10 @@
   .cal-grid .day.dim{ color:#cbd5e1; }
   .cal-grid .day.today{ background:var(--navy); color:#fff; font-weight:700; }
   .cal-grid .day.event{ background:var(--mustard-soft); color:var(--navy); font-weight:700; }
+  .cal-grid .day.libur-nasional{ background:#ef4444; color:#fff; font-weight:700; }
+  .cal-grid .day.cuti-bersama{ background:#f59e0b; color:#fff; font-weight:700; }
+  .cal-grid .day.libur-khusus{ background:#64748b; color:#fff; font-weight:700; }
+  .cal-grid .day.agenda-sekolah{ background:#10b981; color:#fff; font-weight:700; }
   .legend{ display:flex; align-items:center; gap:8px; margin-top:8px; font-size:12px; color:#64748b; }
   .dot{ width:10px; height:10px; border-radius:50%; background:var(--mustard); display:inline-block; flex-shrink:0; }
 
@@ -394,6 +398,12 @@
             </div>
             <div class="cal-grid" id="calGrid">
               <span class="dow">S</span><span class="dow">S</span><span class="dow">R</span><span class="dow">K</span><span class="dow">J</span><span class="dow">S</span><span class="dow">M</span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px 12px; margin:8px 0; font-size:10.5px; color:var(--text-muted);">
+              <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-right:4px;"></span>Libur Nasional</span>
+              <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f59e0b;margin-right:4px;"></span>Cuti Bersama</span>
+              <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#64748b;margin-right:4px;"></span>Libur</span>
+              <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;margin-right:4px;"></span>Agenda Sekolah</span>
             </div>
             <div id="calendarEvents">
               <div class="legend" style="color:var(--text-muted);">Memuat agenda...</div>
@@ -799,7 +809,14 @@ async function muatPengumuman() {
 }
 
 let tanggalRefKalender = new Date();
-let tanggalBeragenda = [];
+let petaKalenderJenis = {};
+function kelasKalenderJenis(jenis) {
+  if (jenis === 'Libur Nasional') return 'libur-nasional';
+  if (jenis === 'Cuti Bersama') return 'cuti-bersama';
+  if (jenis === 'Agenda Sekolah') return 'agenda-sekolah';
+  if (jenis) return 'libur-khusus';
+  return '';
+}
 
 function formatTanggalISO(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -826,7 +843,7 @@ function renderKalender() {
     const dateStr = formatTanggalISO(new Date(tahun, bulan, d));
     let cls = 'day';
     if (dateStr === todayStr) cls += ' today';
-    else if (tanggalBeragenda.indexOf(dateStr) !== -1) cls += ' event';
+    else if (petaKalenderJenis[dateStr]) cls += ' ' + kelasKalenderJenis(petaKalenderJenis[dateStr]);
     html += '<span class="' + cls + '">' + d + '</span>';
   }
   const totalCell = startOffset + jumlahHari;
@@ -851,7 +868,8 @@ async function muatKalender() {
       renderKalender();
       return;
     }
-    tanggalBeragenda = hasil.data.map(k => formatTanggalISO(new Date(k.Tanggal)));
+    petaKalenderJenis = {};
+    hasil.data.forEach(k => { petaKalenderJenis[formatTanggalISO(new Date(k.Tanggal))] = k.Jenis; });
     renderKalender();
     wrap.innerHTML = hasil.data.slice(0, 3).map(k => `<div class="legend"><span class="dot"></span> ${formatTanggalIndo(k.Tanggal)} — ${esc(k.Keterangan)}</div>`).join('');
   } catch (e) {

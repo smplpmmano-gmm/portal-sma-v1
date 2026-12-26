@@ -110,6 +110,10 @@
   .cal-grid .day.dim{ color:#cbd5e1; }
   .cal-grid .day.today{ background:var(--navy); color:#fff; font-weight:700; }
   .cal-grid .day.event{ background:var(--mustard-soft); color:var(--navy); font-weight:700; }
+  .cal-grid .day.libur-nasional{ background:#ef4444; color:#fff; font-weight:700; }
+  .cal-grid .day.cuti-bersama{ background:#f59e0b; color:#fff; font-weight:700; }
+  .cal-grid .day.libur-khusus{ background:#64748b; color:#fff; font-weight:700; }
+  .cal-grid .day.agenda-sekolah{ background:#10b981; color:#fff; font-weight:700; }
   .legend{ display:flex; align-items:center; gap:8px; margin-top:16px; font-size:12px; color:#64748b; }
   .dot{ width:10px; height:10px; border-radius:50%; background:var(--mustard); display:inline-block; }
 
@@ -362,6 +366,12 @@
               </div>
             </div>
             <div class="cal-grid" id="calGrid"></div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px 12px; margin:8px 0; font-size:10.5px; color:var(--text-muted);">
+              <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-right:4px;"></span>Libur Nasional</span>
+              <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f59e0b;margin-right:4px;"></span>Cuti Bersama</span>
+              <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#64748b;margin-right:4px;"></span>Libur</span>
+              <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;margin-right:4px;"></span>Agenda Sekolah</span>
+            </div>
             <div class="legend"><span class="dot"></span> Tanggal bertanda kuning = ada agenda/pengumuman</div>
           </div>
 
@@ -1830,9 +1840,29 @@ document.addEventListener('click', function() {
 // ===== KALENDER + PENGUMUMAN =====
 let pengumumanTendik = [];
 let tanggalRef = new Date();
+let petaKalenderJenis = {};
 
 function formatTanggalISO(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function kelasKalenderJenis(jenis) {
+  if (jenis === 'Libur Nasional') return 'libur-nasional';
+  if (jenis === 'Cuti Bersama') return 'cuti-bersama';
+  if (jenis === 'Agenda Sekolah') return 'agenda-sekolah';
+  if (jenis) return 'libur-khusus';
+  return '';
+}
+
+async function muatKalenderJenis() {
+  try {
+    const hasil = await jsonpCall('kalender_list');
+    if (hasil.success) {
+      petaKalenderJenis = {};
+      hasil.data.forEach(function(k) { petaKalenderJenis[formatTanggalISO(new Date(k.Tanggal))] = k.Jenis; });
+      renderKalender();
+    }
+  } catch (e) {}
 }
 
 function renderKalender() {
@@ -1859,6 +1889,7 @@ function renderKalender() {
     let cls = 'day';
     if (dateStr === todayStr) cls += ' today';
     else if (eventDates.indexOf(dateStr) !== -1) cls += ' event';
+    else if (petaKalenderJenis[dateStr]) cls += ' ' + kelasKalenderJenis(petaKalenderJenis[dateStr]);
     html += '<span class="' + cls + '">' + d + '</span>';
   }
   const totalCell = startOffset + jumlahHari;
@@ -4084,6 +4115,7 @@ renderKalender();
 renderPapanPengumuman();
 renderNotifikasi();
 muatPengumumanTendik();
+muatKalenderJenis();
 </script>
 </body>
 </html>
