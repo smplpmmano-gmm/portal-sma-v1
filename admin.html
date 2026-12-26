@@ -517,6 +517,9 @@
                 </div>
                 <input type="hidden" name="targetRole" id="targetRoleHidden">
               </div>
+              <div class="form-group"><label>Berlaku Sampai (opsional)</label><input type="date" name="berlakuSampai">
+                <small style="color:var(--text-muted); font-size:11.5px;">Setelah tanggal ini, pengumuman otomatis tidak tampil lagi. Kosongkan jika tidak ada batas waktu.</small>
+              </div>
             </div>
             <div class="form-group" style="margin-bottom:16px;"><label>Isi Pengumuman</label><textarea name="isi" required></textarea></div>
             <button type="submit" class="btn-primary">Terbitkan Pengumuman</button>
@@ -525,7 +528,7 @@
         </div>
         <div class="feature-panel">
           <h3>Daftar Pengumuman</h3>
-          <div class="table-wrap"><table class="data-table" id="tablePengumuman"><thead><tr><th>Judul</th><th>Tanggal</th><th>Target</th><th>Dibuat Oleh</th></tr></thead><tbody><tr><td colspan="4" class="empty-state">Memuat...</td></tr></tbody></table></div>
+          <div class="table-wrap"><table class="data-table" id="tablePengumuman"><thead><tr><th>Judul</th><th>Tanggal</th><th>Berlaku Sampai</th><th>Status</th><th>Target</th><th>Dibuat Oleh</th></tr></thead><tbody><tr><td colspan="6" class="empty-state">Memuat...</td></tr></tbody></table></div>
         </div>
       </div>
 
@@ -952,14 +955,14 @@ document.getElementById('formJadwal').addEventListener('submit', async (e) => {
 // =====================================================
 async function muatPengumumanView() {
   const tbody = document.querySelector('#tablePengumuman tbody');
-  tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Memuat...</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Memuat...</td></tr>';
   try {
-    const hasil = await jsonpCall('pengumuman_list', { role: 'Admin' });
-    if (!hasil.success || !hasil.data.length) { tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Belum ada pengumuman</td></tr>'; return; }
+    const hasil = await jsonpCall('pengumuman_listSemua', {});
+    if (!hasil.success || !hasil.data.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Belum ada pengumuman</td></tr>'; return; }
     tbody.innerHTML = hasil.data.map(p => `
-      <tr><td>${esc(p.Judul)}</td><td>${formatTanggalIndo(p.Tanggal)}</td><td><span class="badge">${esc(p.TargetRole)}</span></td><td>${esc(p.DibuatOleh)}</td></tr>
+      <tr><td>${esc(p.Judul)}</td><td>${formatTanggalIndo(p.Tanggal)}</td><td>${p.BerlakuSampai ? formatTanggalIndo(p.BerlakuSampai) : '-'}</td><td><span class="badge" style="${p.StatusTampil === 'Sudah Lewat' ? 'background:var(--text-muted);' : ''}">${esc(p.StatusTampil)}</span></td><td><span class="badge">${esc(p.TargetRole)}</span></td><td>${esc(p.DibuatOleh)}</td></tr>
     `).join('');
-  } catch (e) { tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Gagal memuat data</td></tr>'; }
+  } catch (e) { tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Gagal memuat data</td></tr>'; }
 }
 document.getElementById('formPengumuman').addEventListener('submit', async (e) => {
   e.preventDefault();
