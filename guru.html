@@ -682,12 +682,14 @@
               </div>
               <div class="form-group" style="grid-column:1/-1;"><label>CP (Capaian Pembelajaran)</label><textarea name="cp"></textarea></div>
               <div class="form-group" style="grid-column:1/-1;"><label>ATP (Alur Tujuan Pembelajaran)</label><textarea name="atp"></textarea></div>
-              <div class="form-group" style="grid-column:1/-1;"><label>KKTP (Kriteria Ketercapaian Tujuan Pembelajaran)</label><textarea name="kktp"></textarea></div>
+              <div class="form-group" style="grid-column:1/-1;"><label>Deskripsi/Kriteria KKTP (opsional)</label><textarea name="kktp" placeholder="Boleh dikosongkan kalau cukup pakai angka KKM di bawah"></textarea></div>
+              <div class="form-group"><label>Nilai KKTP / KKM (angka)</label><input type="number" name="kktpAngka" placeholder="cth. 70"></div>
               <div class="form-group" style="grid-column:span 2;"><label>TP (Tujuan Pembelajaran)</label><input type="text" name="tp"></div>
               <div class="form-group"><label>Pertemuan Ke-</label><input type="text" name="pertemuan"></div>
             </form>
+            <p style="font-size:12px; color:var(--text-muted); margin:-6px 0 10px;">"Nilai KKTP / KKM" wajib diisi angka (cth. 70) supaya menu Capaian TP Otomatis &amp; Rapor bisa menghitung Tercapai/Belum Tercapai.</p>
             <button type="button" class="btn-primary" id="btnTambahCpAtp" style="margin-bottom:14px;">Tambah Baris</button>
-            <div class="table-wrap"><table class="data-table" id="tableCpAtp"><thead><tr><th>Elemen</th><th>TP</th><th>Pertemuan</th><th>Aksi</th></tr></thead><tbody><tr><td colspan="4" class="empty-state">Belum ada data</td></tr></tbody></table></div>
+            <div class="table-wrap"><table class="data-table" id="tableCpAtp"><thead><tr><th>Elemen</th><th>TP</th><th>KKM</th><th>Pertemuan</th><th>Aksi</th></tr></thead><tbody><tr><td colspan="5" class="empty-state">Belum ada data</td></tr></tbody></table></div>
           </div>
         </div>
       </div>
@@ -1996,15 +1998,15 @@ document.getElementById('btnSimpanProsem').addEventListener('click', async funct
 async function muatCpAtp() {
   const tbody = document.querySelector('#tableCpAtp tbody');
   const pilih = paMapelTerpilih();
-  if (!pilih) { tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Pilih mapel - kelas dulu</td></tr>'; return; }
-  tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Memuat...</td></tr>';
+  if (!pilih) { tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Pilih mapel - kelas dulu</td></tr>'; return; }
+  tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Memuat...</td></tr>';
   try {
     const hasil = await jsonpCall('perangkatAjar_list', { nip: SESI.refID, mapel: pilih.mapel, kelas: pilih.kelas, tahunAjaran: document.getElementById('paTahunAjaran').value, semester: document.getElementById('paSemester').value });
     paCpAtpSaatIni = hasil.data || [];
-    if (!paCpAtpSaatIni.length) { tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Belum ada data</td></tr>'; return; }
-    tbody.innerHTML = paCpAtpSaatIni.map(r => '<tr><td>' + esc(r.Elemen || '-') + '</td><td>' + esc(r.TP || '-') + '</td><td>' + esc(r.Pertemuan || '-') + '</td><td><button type="button" class="btn-primary" style="padding:4px 10px;font-size:11px;" onclick="hapusCpAtp(\'' + r.ID + '\')">Hapus</button></td></tr>').join('');
+    if (!paCpAtpSaatIni.length) { tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Belum ada data</td></tr>'; return; }
+    tbody.innerHTML = paCpAtpSaatIni.map(r => '<tr><td>' + esc(r.Elemen || '-') + '</td><td>' + esc(r.TP || '-') + '</td><td>' + esc(r.KKTPAngka === undefined || r.KKTPAngka === '' ? '-' : r.KKTPAngka) + '</td><td>' + esc(r.Pertemuan || '-') + '</td><td><button type="button" class="btn-primary" style="padding:4px 10px;font-size:11px;" onclick="hapusCpAtp(\'' + r.ID + '\')">Hapus</button></td></tr>').join('');
   } catch (e) {
-    tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Gagal memuat data.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Gagal memuat data.</td></tr>';
   }
 }
 document.getElementById('btnAmbilCP').addEventListener('click', async function() {
@@ -2022,10 +2024,11 @@ document.getElementById('btnTambahCpAtp').addEventListener('click', async functi
   if (!pilih) { alert('Pilih mapel - kelas dulu'); return; }
   const form = document.getElementById('formCpAtp');
   const data = Object.fromEntries(new FormData(form).entries());
+  if (data.kktpAngka === '') { alert('Isi dulu "Nilai KKTP / KKM" dengan angka (cth. 70), supaya Capaian TP Otomatis & Rapor bisa menghitungnya.'); return; }
   try {
     await jsonpCall('perangkatAjar_simpan', {
       nip: SESI.refID, mapel: pilih.mapel, kelas: pilih.kelas, tahunAjaran: document.getElementById('paTahunAjaran').value, semester: document.getElementById('paSemester').value,
-      elemen: data.elemen, cp: data.cp, atp: data.atp, kktp: data.kktp, tp: data.tp, pertemuan: data.pertemuan
+      elemen: data.elemen, cp: data.cp, atp: data.atp, kktp: data.kktp, kktpAngka: data.kktpAngka, tp: data.tp, pertemuan: data.pertemuan
     });
     form.reset();
     muatCpAtp();
