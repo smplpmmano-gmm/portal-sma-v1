@@ -576,7 +576,7 @@
 
             <div class="table-wrap">
               <table class="data-table" id="tableApel">
-                <thead><tr><th>Nama</th><th>Hadir Pagi</th><th>Hadir Setelah Istirahat</th><th>Status Akhir</th></tr></thead>
+                <thead><tr><th>Nama</th><th>Hadir Pagi <br><label style="font-weight:normal;font-size:11px;"><input type="checkbox" id="chkSemuaPagi"> Centang Semua</label></th><th>Hadir Setelah Istirahat <br><label style="font-weight:normal;font-size:11px;"><input type="checkbox" id="chkSemuaIstirahat"> Centang Semua</label></th><th>Status Akhir</th></tr></thead>
                 <tbody><tr><td colspan="4" class="empty-state">Memuat...</td></tr></tbody>
               </table>
             </div>
@@ -1406,6 +1406,8 @@ function apelKelasTerpilih() {
 async function renderTabelApel() {
   const kelas = apelKelasTerpilih();
   const tbody = document.querySelector('#tableApel tbody');
+  document.getElementById('chkSemuaPagi').checked = false;
+  document.getElementById('chkSemuaIstirahat').checked = false;
   if (!kelas) {
     tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Pilih kelas terlebih dahulu.</td></tr>';
     return;
@@ -1440,6 +1442,15 @@ async function renderTabelApel() {
 
 document.getElementById('btnMuatApel').addEventListener('click', renderTabelApel);
 document.getElementById('apelKelasLabel').addEventListener('change', renderTabelApel);
+
+document.getElementById('chkSemuaPagi').addEventListener('change', function() {
+  const centang = this.checked;
+  document.querySelectorAll('#tableApel tbody .chkPagi').forEach(chk => { if (!chk.disabled) chk.checked = centang; });
+});
+document.getElementById('chkSemuaIstirahat').addEventListener('change', function() {
+  const centang = this.checked;
+  document.querySelectorAll('#tableApel tbody .chkIstirahat').forEach(chk => { if (!chk.disabled) chk.checked = centang; });
+});
 
 document.getElementById('btnSimpanPagi').addEventListener('click', async function() {
   const tanggal = document.getElementById('apelTanggal').value || tanggalHariIni();
