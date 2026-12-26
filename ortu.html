@@ -40,8 +40,8 @@
   .sidebar.collapsed .brand{ justify-content:center; }
 
   .brand{ display:flex; align-items:center; gap:10px; padding:0 8px; margin-bottom:20px; }
-  .brand-badge{ width:36px; height:36px; border-radius:12px; background:var(--mustard); color:var(--navy); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px; flex-shrink:0; overflow:hidden; }
-  .brand-badge img{ width:100%; height:100%; object-fit:cover; border-radius:12px; }
+  .brand-badge{ width:40px; height:40px; border-radius:50%; background:#fff; color:var(--navy); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px; flex-shrink:0; overflow:hidden; box-shadow:0 0 0 2px var(--mustard); }
+  .brand-badge img{ width:100%; height:100%; object-fit:contain; padding:3px; }
   .brand-title{ color:#fff; font-weight:700; font-size:15px; line-height:1.2; }
   .brand-sub{ color:var(--mustard); font-size:11px; }
 
@@ -274,9 +274,7 @@
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
       <div class="brand">
-        <div class="brand-badge" id="brandBadge">
-          <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
-        </div>
+        <div class="brand-badge"><img src="logo.png" alt="Logo Sekolah" onerror="this.outerHTML='S';"></div>
         <div>
           <div class="brand-title">Portal</div>
           <div class="brand-sub">SMAN 30 Halmahera Selatan</div>
