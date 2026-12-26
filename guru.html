@@ -300,6 +300,7 @@
       </div>
 
       <div class="view active" id="view-beranda">
+        <div id="infoPiketHariIni" style="background:var(--mustard-soft); border-radius:10px; padding:10px 14px; font-size:13px; margin-bottom:14px;"></div>
         <div class="stat-grid">
           <div class="stat-card navy">
             <div class="stat-icon" style="background:var(--mustard)">
@@ -567,6 +568,7 @@
             Siswa yang dicentang pagi tapi tidak dicentang lagi setelah istirahat otomatis dianggap <strong>Bolos</strong>.
             Siswa yang sudah mengajukan Izin/Sakit (dan disetujui lewat menu Pengajuan Izin) otomatis muncul berstatus Izin/Sakit, tidak perlu dicentang.
           </p>
+          <div id="infoPiketApel" style="background:var(--mustard-soft); border-radius:10px; padding:10px 14px; font-size:13px; margin-bottom:14px;"></div>
           <div id="apelKontenWrap">
             <div class="form-grid">
               <div class="form-group"><label>Kelas</label><select id="apelKelasLabel"><option value="">-- Pilih Kelas --</option></select></div>
@@ -1285,6 +1287,18 @@ muatStatistik();
 muatPengumuman();
 muatKalender();
 muatNotifikasi();
+muatInfoPiket();
+
+async function muatInfoPiket() {
+  try {
+    const hasil = await jsonpCall('piket_hariIni', {});
+    const teks = (hasil && hasil.success)
+      ? '🪪 <strong>Guru Piket Hari ' + esc(hasil.hari) + ':</strong> ' + esc(hasil.guru1 || '-') + (hasil.guru2 ? ' & ' + esc(hasil.guru2) : '')
+      : '';
+    document.getElementById('infoPiketHariIni').innerHTML = teks;
+    document.getElementById('infoPiketApel').innerHTML = teks;
+  } catch (err) { /* abaikan */ }
+}
 
 const notifBtn = document.getElementById('notifBtn');
 const notifPanel = document.getElementById('notifPanel');
