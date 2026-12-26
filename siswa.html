@@ -235,6 +235,30 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           <span>Pengumuman</span>
         </a>
+        <a class="nav-item" data-view="rapor" href="#">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>
+          <span>Rapor Semester</span>
+        </a>
+        <a class="nav-item" data-view="poin" href="#">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.6 6.3L21 9l-5 4.5L17.4 21 12 17.3 6.6 21 8 13.5 3 9l6.4-.7Z"/></svg>
+          <span>Poin Saya</span>
+        </a>
+        <a class="nav-item" data-view="izin" href="#">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>
+          <span>Pengajuan Izin/Sakit</span>
+        </a>
+        <a class="nav-item" data-view="buku" href="#">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
+          <span>Status Peminjaman Buku</span>
+        </a>
+        <a class="nav-item" data-view="profil" href="#">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+          <span>Profil Saya</span>
+        </a>
+        <a class="nav-item" data-view="password" href="#">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <span>Ganti Password</span>
+        </a>
       </nav>
 
       <div class="sidebar-footer">
@@ -398,6 +422,72 @@
         </div>
       </div>
 
+      <!-- VIEW: RAPOR SEMESTER -->
+      <div class="menu-view" id="view-rapor">
+        <div class="panel">
+          <h3>Rapor Semester</h3>
+          <div id="raporWrap"><div class="dp-empty">Memuat...</div></div>
+        </div>
+      </div>
+
+      <!-- VIEW: POIN -->
+      <div class="menu-view" id="view-poin">
+        <div class="panel">
+          <h3>Poin Pelanggaran/Reward</h3>
+          <div style="margin-bottom:14px;"><span class="mini-stat" style="display:inline-block;"><div class="num" id="poinTotal">-</div><div class="lbl">Total Poin</div></span></div>
+          <div id="poinWrap"><div class="dp-empty">Memuat...</div></div>
+        </div>
+      </div>
+
+      <!-- VIEW: IZIN -->
+      <div class="menu-view" id="view-izin">
+        <div class="panel">
+          <h3>Ajukan Izin/Sakit</h3>
+          <form id="formIzin" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
+            <select id="izinJenis" required style="padding:10px; border-radius:10px; border:1px solid var(--border);">
+              <option value="">Jenis</option>
+              <option value="Izin">Izin</option>
+              <option value="Sakit">Sakit</option>
+            </select>
+            <input type="date" id="izinMulai" required style="padding:10px; border-radius:10px; border:1px solid var(--border);">
+            <input type="date" id="izinSelesai" required style="padding:10px; border-radius:10px; border:1px solid var(--border);">
+            <input type="text" id="izinKeterangan" placeholder="Keterangan (opsional)" style="flex:1; min-width:180px; padding:10px; border-radius:10px; border:1px solid var(--border);">
+            <button type="submit" class="angket-kirim-btn">Kirim Pengajuan</button>
+          </form>
+          <h3>Riwayat Pengajuan</h3>
+          <div id="izinWrap"><div class="dp-empty">Memuat...</div></div>
+        </div>
+      </div>
+
+      <!-- VIEW: BUKU -->
+      <div class="menu-view" id="view-buku">
+        <div class="panel">
+          <h3>Status Peminjaman Buku</h3>
+          <div id="bukuWrap"><div class="dp-empty">Memuat...</div></div>
+        </div>
+      </div>
+
+      <!-- VIEW: PROFIL -->
+      <div class="menu-view" id="view-profil">
+        <div class="panel">
+          <h3>Profil Saya</h3>
+          <div id="profilWrap"><div class="dp-empty">Memuat...</div></div>
+        </div>
+      </div>
+
+      <!-- VIEW: PASSWORD -->
+      <div class="menu-view" id="view-password">
+        <div class="panel">
+          <h3>Ganti Password</h3>
+          <form id="formPassword" style="display:flex; flex-direction:column; gap:12px; max-width:360px;">
+            <input type="password" id="pwLama" placeholder="Password lama" required style="padding:10px; border-radius:10px; border:1px solid var(--border);">
+            <input type="password" id="pwBaru" placeholder="Password baru" required style="padding:10px; border-radius:10px; border:1px solid var(--border);">
+            <input type="password" id="pwBaruUlang" placeholder="Ulangi password baru" required style="padding:10px; border-radius:10px; border:1px solid var(--border);">
+            <button type="submit" class="angket-kirim-btn">Simpan Password Baru</button>
+          </form>
+        </div>
+      </div>
+
     </main>
   </div>
 </div>
@@ -511,7 +601,13 @@ const judulView = {
   jadwal: 'Lihat Jadwal',
   presensi: 'Lihat Presensi',
   angket: 'Angket AKPD/Minat Bakat',
-  pengumuman: 'Pengumuman'
+  pengumuman: 'Pengumuman',
+  rapor: 'Rapor Semester',
+  poin: 'Poin Saya',
+  izin: 'Pengajuan Izin/Sakit',
+  buku: 'Status Peminjaman Buku',
+  profil: 'Profil Saya',
+  password: 'Ganti Password'
 };
 document.querySelectorAll('.nav-item[data-view]').forEach(item => {
   item.addEventListener('click', function(e) {
@@ -542,7 +638,177 @@ function pindahMenu(target) {
   if (target === 'nilai') muatNilaiSiswa();
   if (target === 'jadwal') muatJadwalSiswa();
   if (target === 'presensi') muatPresensiSiswa();
+  if (target === 'rapor') muatRaporSiswa();
+  if (target === 'poin') muatPoinSiswa();
+  if (target === 'izin') muatIzinSiswa();
+  if (target === 'buku') muatBukuSiswa();
+  if (target === 'profil') muatProfilSiswa();
 }
+
+async function muatRaporSiswa() {
+  const wrap = document.getElementById('raporWrap');
+  wrap.innerHTML = '<div class="dp-empty">Memuat...</div>';
+  try {
+    const hasil = await jsonpCall('siswa_nilai', { nisn: sesi.refID });
+    const data = (hasil && hasil.data) || [];
+    if (!data.length) { wrap.innerHTML = '<div class="dp-empty">Belum ada nilai yang tercatat.</div>'; return; }
+
+    // Kelompokkan per TahunAjaran + Semester, lalu per Mapel
+    const grup = {};
+    data.forEach(n => {
+      const key = (n.TahunAjaran || '-') + ' / Semester ' + (n.Semester || '-');
+      if (!grup[key]) grup[key] = {};
+      if (!grup[key][n.Mapel]) grup[key][n.Mapel] = [];
+      grup[key][n.Mapel].push(n);
+    });
+
+    let html = '';
+    Object.keys(grup).forEach(periode => {
+      html += '<h4 style="margin:18px 0 8px;">' + periode + '</h4>';
+      html += '<table class="data-table"><thead><tr><th>Mapel</th><th>Nilai Akhir</th></tr></thead><tbody>';
+      let totalAkhir = 0, jumlahAkhir = 0;
+      Object.keys(grup[periode]).forEach(mapel => {
+        const rows = grup[periode][mapel];
+        let nilaiTampil;
+        const adaNilaiAkhir = rows.find(r => r.NilaiAkhir !== undefined && r.NilaiAkhir !== '');
+        if (adaNilaiAkhir) {
+          nilaiTampil = adaNilaiAkhir.NilaiAkhir;
+        } else {
+          const angka = rows.map(r => Number(r.Nilai)).filter(v => !isNaN(v));
+          nilaiTampil = angka.length ? Math.round((angka.reduce((a,b)=>a+b,0)/angka.length)*10)/10 : '-';
+        }
+        if (!isNaN(Number(nilaiTampil))) { totalAkhir += Number(nilaiTampil); jumlahAkhir++; }
+        html += '<tr><td>' + mapel + '</td><td>' + nilaiTampil + '</td></tr>';
+      });
+      const rataPeriode = jumlahAkhir ? Math.round((totalAkhir/jumlahAkhir)*10)/10 : '-';
+      html += '<tr style="font-weight:700;"><td>Rata-rata</td><td>' + rataPeriode + '</td></tr>';
+      html += '</tbody></table>';
+    });
+    wrap.innerHTML = html;
+  } catch (err) {
+    wrap.innerHTML = '<div class="dp-empty">Gagal memuat rapor.</div>';
+  }
+}
+
+async function muatPoinSiswa() {
+  const wrap = document.getElementById('poinWrap');
+  wrap.innerHTML = '<div class="dp-empty">Memuat...</div>';
+  try {
+    const hasil = await jsonpCall('poin_siswaByNISN', { nisn: sesi.refID });
+    const data = (hasil && hasil.data) || [];
+    document.getElementById('poinTotal').textContent = hasil && hasil.total !== undefined ? hasil.total : '-';
+    if (!data.length) { wrap.innerHTML = '<div class="dp-empty">Belum ada catatan poin.</div>'; return; }
+    let html = '<table class="data-table"><thead><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th>Poin</th></tr></thead><tbody>';
+    data.forEach(p => {
+      html += '<tr><td>' + (p.Tanggal || '-') + '</td><td>' + (p.Jenis || '-') + '</td><td>' + (p.Keterangan || '-') + '</td><td>' + (p.Poin || 0) + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+  } catch (err) {
+    wrap.innerHTML = '<div class="dp-empty">Gagal memuat data poin.</div>';
+  }
+}
+
+async function muatIzinSiswa() {
+  const wrap = document.getElementById('izinWrap');
+  wrap.innerHTML = '<div class="dp-empty">Memuat...</div>';
+  try {
+    const hasil = await jsonpCall('pengajuanIzin_listSiswa', { nisn: sesi.refID });
+    const data = (hasil && hasil.data) || [];
+    if (!data.length) { wrap.innerHTML = '<div class="dp-empty">Belum pernah mengajukan izin/sakit.</div>'; return; }
+    let html = '<table class="data-table"><thead><tr><th>Jenis</th><th>Mulai</th><th>Selesai</th><th>Keterangan</th><th>Status</th></tr></thead><tbody>';
+    data.forEach(p => {
+      html += '<tr><td>' + (p.Jenis || '-') + '</td><td>' + (p.TanggalMulai || '-') + '</td><td>' + (p.TanggalSelesai || '-') +
+        '</td><td>' + (p.Keterangan || '-') + '</td><td>' + (p.Status || '-') + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+  } catch (err) {
+    wrap.innerHTML = '<div class="dp-empty">Gagal memuat riwayat pengajuan.</div>';
+  }
+}
+
+document.getElementById('formIzin').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const jenis = document.getElementById('izinJenis').value;
+  const mulai = document.getElementById('izinMulai').value;
+  const selesai = document.getElementById('izinSelesai').value;
+  const keterangan = document.getElementById('izinKeterangan').value;
+  if (!jenis || !mulai || !selesai) { alert('Lengkapi jenis dan tanggal dulu.'); return; }
+  try {
+    const hasil = await jsonpCall('pengajuanIzin_simpan', {
+      nisn: sesi.refID, namaSiswa: sesi.namaLengkap, kelas: sesi.kelas,
+      tanggalMulai: mulai, tanggalSelesai: selesai, jenis, keterangan
+    });
+    if (hasil && hasil.success) {
+      alert('Pengajuan berhasil dikirim.');
+      this.reset();
+      muatIzinSiswa();
+    } else {
+      alert((hasil && hasil.message) || 'Gagal mengirim pengajuan.');
+    }
+  } catch (err) {
+    alert('Gagal terhubung ke server.');
+  }
+});
+
+async function muatBukuSiswa() {
+  const wrap = document.getElementById('bukuWrap');
+  wrap.innerHTML = '<div class="dp-empty">Memuat...</div>';
+  try {
+    const hasil = await jsonpCall('peminjaman_list', { status: 'Dipinjam' });
+    const data = ((hasil && hasil.data) || []).filter(p => p.NamaPeminjam === sesi.namaLengkap);
+    if (!data.length) { wrap.innerHTML = '<div class="dp-empty">Tidak ada buku yang sedang dipinjam.</div>'; return; }
+    let html = '<table class="data-table"><thead><tr><th>Judul Buku</th><th>Tanggal Pinjam</th><th>Rencana Kembali</th></tr></thead><tbody>';
+    data.forEach(p => {
+      html += '<tr><td>' + (p.JudulBuku || '-') + '</td><td>' + (p.TanggalPinjam || '-') + '</td><td>' + (p.TanggalRencanaKembali || '-') + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+  } catch (err) {
+    wrap.innerHTML = '<div class="dp-empty">Gagal memuat data peminjaman.</div>';
+  }
+}
+
+async function muatProfilSiswa() {
+  const wrap = document.getElementById('profilWrap');
+  wrap.innerHTML = '<div class="dp-empty">Memuat...</div>';
+  try {
+    const p = await jsonpCall('siswa_profil', { refID: sesi.refID });
+    if (!p || !p.success) { wrap.innerHTML = '<div class="dp-empty">Data profil tidak ditemukan.</div>'; return; }
+    wrap.innerHTML = '<table class="data-table">' +
+      '<tr><td style="font-weight:600;">NISN</td><td>' + p.nisn + '</td></tr>' +
+      '<tr><td style="font-weight:600;">Nama</td><td>' + p.nama + '</td></tr>' +
+      '<tr><td style="font-weight:600;">Kelas</td><td>' + p.kelas + '</td></tr>' +
+      '<tr><td style="font-weight:600;">Jenis Kelamin</td><td>' + (p.jenisKelamin || '-') + '</td></tr>' +
+      '<tr><td style="font-weight:600;">Tempat, Tanggal Lahir</td><td>' + (p.tempatLahir || '-') + ', ' + (p.tanggalLahir || '-') + '</td></tr>' +
+      '<tr><td style="font-weight:600;">Nama Orang Tua/Wali</td><td>' + (p.namaOrangTuaWali || '-') + '</td></tr>' +
+      '<tr><td style="font-weight:600;">Tahun Masuk</td><td>' + (p.tahunMasuk || '-') + '</td></tr>' +
+      '</table>';
+  } catch (err) {
+    wrap.innerHTML = '<div class="dp-empty">Gagal memuat profil.</div>';
+  }
+}
+
+document.getElementById('formPassword').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const lama = document.getElementById('pwLama').value;
+  const baru = document.getElementById('pwBaru').value;
+  const ulang = document.getElementById('pwBaruUlang').value;
+  if (baru !== ulang) { alert('Password baru dan pengulangannya tidak sama.'); return; }
+  if (baru.length < 4) { alert('Password baru minimal 4 karakter.'); return; }
+  try {
+    const hasil = await jsonpCall('akun_ubahPassword', { username: sesi.username, passwordLama: lama, passwordBaru: baru });
+    if (hasil && hasil.success) {
+      alert('Password berhasil diubah. Silakan gunakan password baru saat login berikutnya.');
+      this.reset();
+    } else {
+      alert((hasil && hasil.error) || 'Gagal mengubah password.');
+    }
+  } catch (err) {
+    alert('Gagal terhubung ke server.');
+  }
+});
 
 async function muatNilaiSiswa() {
   const wrap = document.getElementById('tabelNilaiWrap');
