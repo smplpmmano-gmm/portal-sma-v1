@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alat Reset Password Darurat (Khusus Operator)</title>
+<style>
+  :root{ --navy:#031b3e; --gold:#f39c12; --cream:#f6f3e7; }
+  *{ box-sizing:border-box; }
+  body{ font-family:system-ui,-apple-system,'Segoe UI',sans-serif; background:var(--cream); margin:0; padding:24px; min-height:100vh; display:flex; align-items:center; justify-content:center; }
+  .card{ background:#fff; border-radius:20px; padding:32px; max-width:480px; width:100%; box-shadow:0 20px 50px -15px rgba(3,27,62,0.25); }
+  h1{ font-size:18px; color:var(--navy); margin:0 0 4px; }
+  .sub{ font-size:12.5px; color:#94a3b8; margin-bottom:22px; }
+  .warn{ background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; font-size:12px; padding:10px 14px; border-radius:10px; margin-bottom:20px; }
+  label{ display:block; font-size:12.5px; font-weight:600; color:var(--navy); margin-bottom:6px; }
+  input{ width:100%; padding:11px 14px; border:1.5px solid #e2e8f0; border-radius:10px; font-size:14px; margin-bottom:16px; outline:none; transition:border-color .15s ease; }
+  input:focus{ border-color:var(--gold); }
+  button{ width:100%; padding:12px; border:none; border-radius:10px; background:var(--navy); color:#fff; font-weight:600; font-size:14px; cursor:pointer; transition:opacity .15s ease; }
+  button:hover{ opacity:.9; }
+  .hasil{ margin-top:20px; display:none; }
+  .hasil.show{ display:block; }
+  .hasil-label{ font-size:11.5px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.03em; margin-bottom:6px; }
+  .hasil-box{ background:#0f172a; color:#86efac; font-family:'Courier New',monospace; font-size:12px; padding:12px 14px; border-radius:10px; word-break:break-all; position:relative; }
+  .copy-btn{ width:auto; display:inline-block; margin-top:8px; background:var(--gold); color:var(--navy); padding:7px 14px; font-size:12px; }
+  .steps{ font-size:12px; color:#475569; margin-top:16px; line-height:1.7; background:#f8fafc; border-radius:10px; padding:14px 16px; }
+  .steps b{ color:var(--navy); }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>🔑 Generator Hash Password Darurat</h1>
+    <div class="sub">Khusus untuk Pak Dirgam / operator sistem — bukan untuk guru/siswa/ortu.</div>
+    <div class="warn">⚠️ Halaman ini TIDAK ditautkan dari mana pun (bukan di menu login). Simpan link-nya sendiri, jangan disebarkan.</div>
+
+    <label>Password baru yang mau dipakai</label>
+    <input type="text" id="pwInput" placeholder="Contoh: admin123baru" autocomplete="off">
+    <button onclick="buatHash()">Buat Hash SHA-256</button>
+
+    <div class="hasil" id="hasilWrap">
+      <div class="hasil-label">Hash untuk ditempel ke kolom PasswordHash</div>
+      <div class="hasil-box" id="hasilHash">—</div>
+      <button class="copy-btn" onclick="salinHash()">📋 Salin</button>
+    </div>
+
+    <div class="steps">
+      <b>Cara pakai saat Admin (atau siapa pun) lupa password:</b><br>
+      1. Ketik password baru di atas, klik "Buat Hash SHA-256".<br>
+      2. Buka Google Sheet <b>"DATABASE PORTAL SMA"</b> → tab <b>Akun</b>.<br>
+      3. Cari baris <b>Username</b> milik akun yang lupa password.<br>
+      4. Ganti isi kolom <b>PasswordHash</b> dengan hasil hash di atas (hapus isi lama, tempel yang baru).<br>
+      5. Simpan sheet. Login dengan username lama + password baru yang Bapak ketik tadi.
+    </div>
+  </div>
+
+<script>
+  async function buatHash() {
+    const pw = document.getElementById('pwInput').value;
+    if (!pw) { alert('Isi dulu password barunya'); return; }
+    const enc = new TextEncoder().encode(pw);
+    const buf = await crypto.subtle.digest('SHA-256', enc);
+    const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    document.getElementById('hasilHash').textContent = hex;
+    document.getElementById('hasilWrap').classList.add('show');
+  }
+  function salinHash() {
+    const teks = document.getElementById('hasilHash').textContent;
+    navigator.clipboard.writeText(teks).then(() => alert('Hash disalin ke clipboard.'));
+  }
+</script>
+</body>
+</html>
