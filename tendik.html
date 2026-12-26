@@ -3962,12 +3962,19 @@ function soBuatSurat() {
   jsonpCall('surat_generate_' + jenis.toLowerCase(), data).then(function(res) {
     if (!res.success) { document.getElementById('soMsg').textContent = res.error || 'Gagal membuat surat'; return; }
     document.getElementById('soMsg').innerHTML =
-      'Surat berhasil dibuat — ' +
-      '<a href="' + res.linkWord + '" target="_blank">Unduh Word</a> | ' +
+      'Surat berhasil dibuat dan tercatat otomatis di Arsip Surat.<br>' +
+      '<button type="button" onclick="soCetakPdf(\'' + res.linkPdf + '\')" style="margin-top:6px; background:var(--mustard); color:var(--navy); border:none; padding:8px 16px; border-radius:8px; font-weight:700; cursor:pointer;">🖨️ Cetak</button> ' +
+      '<a href="' + res.linkWord + '" target="_blank" style="margin-left:6px;">Unduh Word</a> | ' +
       '<a href="' + res.linkPdf + '" target="_blank">Unduh PDF</a> | ' +
       '<a href="' + res.linkDoc + '" target="_blank">Buka di Google Docs</a>';
-    window.open(res.linkWord, '_blank');
   });
+}
+
+// Membuka PDF di tab baru agar langsung bisa dicetak dari print viewer
+// bawaan browser — tidak otomatis tersimpan ke folder Unduhan.
+function soCetakPdf(linkPdf) {
+  var w = window.open(linkPdf, '_blank');
+  if (!w) { alert('Mohon izinkan pop-up untuk membuka halaman cetak.'); return; }
 }
 
 // ===== AUTOCOMPLETE NAMA SISWA =====
