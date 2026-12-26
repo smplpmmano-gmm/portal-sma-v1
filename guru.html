@@ -321,6 +321,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
           Perangkat Ajar
         </button>
+        <button class="nav-item" data-view="catatanWali">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Catatan Wali Kelas
+        </button>
         <button class="nav-item" data-view="jurnal">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
           Jurnal Mengajar
@@ -646,6 +650,40 @@
         </div>
       </div>
 
+      <div class="view" id="view-catatanWali">
+        <div class="feature-panel">
+          <h3>Catatan Wali Kelas</h3>
+          <div id="infoWaliKelas" style="font-size:13.5px; color:var(--text-muted); margin-bottom:16px;">Memuat...</div>
+          <div id="wrapCatatanWali" style="display:none;">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Kelas</label>
+                <input type="text" id="cwkKelasLabel" readonly style="background:var(--cream);">
+              </div>
+              <div class="form-group">
+                <label>Tahun Ajaran</label>
+                <input type="text" id="cwkTahunAjaran" value="2026/2027">
+              </div>
+              <div class="form-group">
+                <label>Semester</label>
+                <select id="cwkSemester">
+                  <option value="1">Ganjil (1)</option>
+                  <option value="2">Genap (2)</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="tableCatatanWali">
+                <thead><tr><th>Nama Siswa</th><th>Catatan Wali Kelas</th></tr></thead>
+                <tbody><tr><td colspan="2" class="empty-state">Memuat...</td></tr></tbody>
+              </table>
+            </div>
+            <button type="button" class="btn-primary" id="btnSimpanCatatanWali" style="margin-top:14px;">Simpan Semua Catatan</button>
+            <p class="form-msg" id="msgCatatanWali"></p>
+          </div>
+        </div>
+      </div>
+
       <div class="view" id="view-jurnal">
         <div class="feature-panel">
           <h3>Isi Jurnal Mengajar Hari Ini</h3>
@@ -889,7 +927,7 @@ syncSidebarBackdrop();
 
 const judulView = {
   beranda: 'Beranda', absensi: 'Absensi Siswa', nilai: 'Nilai Siswa',
-  jadwal: 'Jadwal Mengajar', siswaAsuh: 'Siswa Asuh', perangkatAjar: 'Perangkat Ajar', rekapKehadiran: 'Rekap Kehadiran', absensiApel: 'Absensi Apel', jurnal: 'Jurnal Mengajar', bankMateri: 'Bank Materi', presensiDiri: 'Presensi Diri', cuti: 'Ajukan Cuti', pengumuman: 'Pengumuman'
+  jadwal: 'Jadwal Mengajar', siswaAsuh: 'Siswa Asuh', perangkatAjar: 'Perangkat Ajar', catatanWali: 'Catatan Wali Kelas', rekapKehadiran: 'Rekap Kehadiran', absensiApel: 'Absensi Apel', jurnal: 'Jurnal Mengajar', bankMateri: 'Bank Materi', presensiDiri: 'Presensi Diri', cuti: 'Ajukan Cuti', pengumuman: 'Pengumuman'
 };
 const dataDimuat = {};
 
@@ -923,6 +961,7 @@ document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
       if (target === 'jadwal') muatJadwal();
       if (target === 'siswaAsuh') muatSiswaAsuh();
       if (target === 'perangkatAjar') muatPerangkatAjarAwal();
+      if (target === 'catatanWali') muatCatatanWaliAwal();
       if (target === 'rekapKehadiran') muatRekapKehadiranKelas();
       if (target === 'absensiApel') muatAbsensiApel();
       if (target === 'jurnal') muatJurnal();
@@ -1866,6 +1905,79 @@ async function hapusCpAtp(id) {
   await jsonpCall('perangkatAjar_hapus', { id });
   muatCpAtp();
 }
+
+/* ===== CATATAN WALI KELAS ===== */
+let waliKelasSaya = null;
+
+async function cekKelasWali() {
+  if (waliKelasSaya !== null) return waliKelasSaya;
+  try {
+    const hasil = await jsonpCall('guru_list', {});
+    const saya = (hasil.data || []).find(g => g.NIP === SESI.refID);
+    waliKelasSaya = (saya && saya.KelasWali) ? saya.KelasWali : '';
+  } catch (e) { waliKelasSaya = ''; }
+  return waliKelasSaya;
+}
+
+async function muatCatatanWaliAwal() {
+  const kelas = await cekKelasWali();
+  const info = document.getElementById('infoWaliKelas');
+  const wrap = document.getElementById('wrapCatatanWali');
+  if (!kelas) {
+    info.textContent = 'Anda tidak terdaftar sebagai Wali Kelas di sistem.';
+    wrap.style.display = 'none';
+    return;
+  }
+  info.innerHTML = 'Anda adalah Wali Kelas <strong>' + esc(kelas) + '</strong>. Tulis catatan perkembangan tiap siswa di bawah ini.';
+  wrap.style.display = 'block';
+  document.getElementById('cwkKelasLabel').value = kelas;
+  muatTabelCatatanWali();
+}
+
+async function muatTabelCatatanWali() {
+  const tbody = document.querySelector('#tableCatatanWali tbody');
+  tbody.innerHTML = '<tr><td colspan="2" class="empty-state">Memuat...</td></tr>';
+  const semester = document.getElementById('cwkSemester').value;
+  const tahunAjaran = document.getElementById('cwkTahunAjaran').value;
+  try {
+    const hasil = await jsonpCall('catatanWaliKelas_list', { kelas: waliKelasSaya, semester, tahunAjaran });
+    if (!hasil.success || !hasil.data.length) {
+      tbody.innerHTML = '<tr><td colspan="2" class="empty-state">Belum ada data siswa di kelas ini</td></tr>';
+      return;
+    }
+    tbody.innerHTML = hasil.data.map(s =>
+      '<tr><td style="width:200px;">' + esc(s.nama) + '</td><td><textarea class="cwkCatatan" data-nisn="' + esc(s.nisn) + '" style="width:100%;min-height:64px;" placeholder="Tulis catatan perkembangan siswa...">' + esc(s.catatan) + '</textarea></td></tr>'
+    ).join('');
+  } catch (e) {
+    tbody.innerHTML = '<tr><td colspan="2" class="empty-state">Gagal memuat data</td></tr>';
+  }
+}
+
+document.getElementById('cwkSemester').addEventListener('change', muatTabelCatatanWali);
+document.getElementById('cwkTahunAjaran').addEventListener('change', muatTabelCatatanWali);
+
+document.getElementById('btnSimpanCatatanWali').addEventListener('click', async function() {
+  const semester = document.getElementById('cwkSemester').value;
+  const tahunAjaran = document.getElementById('cwkTahunAjaran').value;
+  const msg = document.getElementById('msgCatatanWali');
+  const btn = this;
+  msg.textContent = '';
+  btn.disabled = true;
+  const textareas = document.querySelectorAll('#tableCatatanWali .cwkCatatan');
+  try {
+    for (const ta of textareas) {
+      await jsonpCall('catatanWaliKelas_simpan', {
+        nisn: ta.dataset.nisn, kelas: waliKelasSaya, semester, tahunAjaran, catatan: ta.value, nip: SESI.refID
+      });
+    }
+    msg.textContent = 'Semua catatan tersimpan.';
+    msg.className = 'form-msg success';
+  } catch (e) {
+    msg.textContent = 'Gagal menyimpan.';
+    msg.className = 'form-msg error';
+  }
+  btn.disabled = false;
+});
 
 document.getElementById('btnSimpanPagi').addEventListener('click', async function() {
   const tanggal = document.getElementById('apelTanggal').value || tanggalHariIni();
