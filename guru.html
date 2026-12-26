@@ -559,6 +559,26 @@
             </table>
           </div>
         </div>
+
+        <div class="feature-panel">
+          <h3>Capaian TP Otomatis</h3>
+          <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:16px;">
+            Membandingkan nilai TP siswa dengan KKTP yang Bapak/Ibu isi di menu Perangkat Ajar.
+            Urutan TP di Perangkat Ajar (TP ke-1, ke-2, dst) dicocokkan dengan kolom TP1, TP2, dst di Nilai.
+          </p>
+          <div class="form-grid">
+            <div class="form-group"><label>Mapel - Kelas</label><select id="ctpMapelKelas"><option value="">-- Pilih --</option></select></div>
+            <div class="form-group"><label>Tahun Ajaran</label><input type="text" id="ctpTahunAjaran" value="2026/2027"></div>
+            <div class="form-group"><label>Semester</label><select id="ctpSemester"><option value="1">1 (Ganjil)</option><option value="2">2 (Genap)</option></select></div>
+          </div>
+          <button type="button" class="btn-primary" id="btnLihatCapaianTP">Lihat Capaian TP</button>
+          <div class="table-wrap" style="margin-top:16px;">
+            <table class="data-table" id="tableCapaianTP">
+              <thead><tr><th>Nama Siswa</th></tr></thead>
+              <tbody><tr><td class="empty-state">Pilih mapel-kelas lalu klik "Lihat Capaian TP"</td></tr></tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
       <div class="view" id="view-jadwal">
@@ -1204,7 +1224,69 @@ async function muatNilai() {
       </tr>
     `).join('');
   } catch (e) { tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Gagal memuat data</td></tr>'; }
+
+  if (!ctpDaftarMapelKelas.length) {
+    try {
+      const hasilJadwal2 = await jsonpCall('jadwal_mengajar', { nip: SESI.refID });
+      if (hasilJadwal2.success) {
+        const unik = {};
+        hasilJadwal2.data.forEach(j => { unik[j.Mapel + '||' + j.Kelas] = true; });
+        ctpDaftarMapelKelas = Object.keys(unik);
+        const sel = document.getElementById('ctpMapelKelas');
+        ctpDaftarMapelKelas.forEach(v => {
+          const [mapel, kelas] = v.split('||');
+          const opt = document.createElement('option');
+          opt.value = v; opt.textContent = mapel + ' - ' + kelas;
+          sel.appendChild(opt);
+        });
+      }
+    } catch (e) {}
+  }
 }
+
+let ctpDaftarMapelKelas = [];
+
+document.getElementById('btnLihatCapaianTP').addEventListener('click', async () => {
+  const v = document.getElementById('ctpMapelKelas').value;
+  const tabel = document.getElementById('tableCapaianTP');
+  const thead = tabel.querySelector('thead tr');
+  const tbody = tabel.querySelector('tbody');
+  if (!v) {
+    tbody.innerHTML = '<tr><td class="empty-state">Pilih mapel-kelas dulu</td></tr>';
+    return;
+  }
+  const [mapel, kelas] = v.split('||');
+  const tahunAjaran = document.getElementById('ctpTahunAjaran').value;
+  const semester = document.getElementById('ctpSemester').value;
+  tbody.innerHTML = '<tr><td class="empty-state">Memuat...</td></tr>';
+  try {
+    const hasil = await jsonpCall('capaianTP_list', { mapel, kelas, semester, tahunAjaran });
+    if (!hasil.success) {
+      tbody.innerHTML = '<tr><td class="empty-state">' + esc(hasil.error || 'Gagal memuat') + '</td></tr>';
+      return;
+    }
+    if (!hasil.jumlahTP) {
+      thead.innerHTML = '<th>Nama Siswa</th>';
+      tbody.innerHTML = '<tr><td class="empty-state">Belum ada TP yang diisi di Perangkat Ajar untuk mapel-kelas-semester ini</td></tr>';
+      return;
+    }
+    thead.innerHTML = '<th>Nama Siswa</th>' + Array.from({length: hasil.jumlahTP}, (_, i) => '<th>TP' + (i+1) + '</th>').join('');
+    if (!hasil.data.length) {
+      tbody.innerHTML = '<tr><td colspan="' + (hasil.jumlahTP + 1) + '" class="empty-state">Belum ada siswa di kelas ini</td></tr>';
+      return;
+    }
+    tbody.innerHTML = hasil.data.map(s => {
+      const kolom = s.tpList.map(t => {
+        if (t.status === 'Tercapai') return '<td><span class="badge" style="background:#dcfce7;color:#166534;" title="' + esc(t.tp) + ' (KKTP ' + esc(t.kktp) + ')">' + esc(t.nilai) + ' ✓</span></td>';
+        if (t.status === 'Belum Tercapai') return '<td><span class="badge" style="background:#fee2e2;color:#991b1b;" title="' + esc(t.tp) + ' (KKTP ' + esc(t.kktp) + ')">' + esc(t.nilai) + ' ✗</span></td>';
+        return '<td><span class="badge" title="' + esc(t.tp) + ' (KKTP ' + esc(t.kktp) + ')">-</span></td>';
+      }).join('');
+      return '<tr><td>' + esc(s.nama) + '</td>' + kolom + '</tr>';
+    }).join('');
+  } catch (e) {
+    tbody.innerHTML = '<tr><td class="empty-state">Gagal memuat data</td></tr>';
+  }
+});
 
 document.getElementById('btnTampilkanNilai').addEventListener('click', async () => {
   const kelas = document.getElementById('nilaiKelas').value;
