@@ -278,6 +278,24 @@
     .page-wrap{ padding:6px; }
     main{ padding:12px; }
   }
+/* ===== Cetak Rapor: saat print, hanya area rapor yang tampil ===== */
+.rapor-sheet{ background:#fff; padding:24px; border:1px solid var(--border); border-radius:12px; font-size:13px; line-height:1.5; color:#1f2937; }
+.rapor-sheet h2{ text-align:center; margin:0 0 4px; color:var(--navy); font-size:16px; }
+.rapor-sheet .rapor-sub{ text-align:center; font-size:12px; color:var(--text-muted); margin-bottom:18px; }
+.rapor-identitas{ display:grid; grid-template-columns:1fr 1fr; gap:4px 24px; margin-bottom:18px; font-size:12.5px; }
+.rapor-identitas div{ display:flex; gap:6px; }
+.rapor-identitas b{ min-width:150px; display:inline-block; font-weight:600; color:var(--navy); }
+.rapor-sheet table{ width:100%; border-collapse:collapse; margin-bottom:16px; }
+.rapor-sheet th, .rapor-sheet td{ border:1px solid #cbd5e1; padding:6px 8px; font-size:12px; text-align:left; vertical-align:top; }
+.rapor-sheet th{ background:var(--cream); }
+.rapor-ttd{ display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:28px; font-size:12.5px; text-align:center; }
+.rapor-ttd .ttd-line{ margin-top:56px; border-top:1px solid #334155; padding-top:4px; font-weight:600; }
+@media print {
+  body *{ visibility:hidden; }
+  #raporCetakArea, #raporCetakArea *{ visibility:visible; }
+  #raporCetakArea{ position:absolute; top:0; left:0; width:100%; margin:0; padding:0; }
+  #raporCetakArea .rapor-sheet{ border:none; padding:0; }
+}
 </style>
 </head>
 <body>
@@ -324,6 +342,10 @@
         <button class="nav-item" data-view="catatanWali">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           Catatan Wali Kelas
+        </button>
+        <button class="nav-item" data-view="raporPD">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Rapor Peserta Didik
         </button>
         <button class="nav-item" data-view="jurnal">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
@@ -704,6 +726,32 @@
         </div>
       </div>
 
+      <div class="view" id="view-raporPD">
+        <div class="feature-panel">
+          <h3>Rapor Peserta Didik</h3>
+          <div id="infoRaporWali" style="font-size:13.5px; color:var(--text-muted); margin-bottom:16px;">Memuat...</div>
+          <div id="wrapRaporWali" style="display:none;">
+            <div class="form-grid">
+              <div class="form-group"><label>Kelas</label><input type="text" id="raporKelasLabel" readonly style="background:var(--cream);"></div>
+              <div class="form-group"><label>Tahun Ajaran</label><input type="text" id="raporTahunAjaran" value="2026/2027"></div>
+              <div class="form-group"><label>Semester</label>
+                <select id="raporSemester"><option value="1">Ganjil (1)</option><option value="2">Genap (2)</option></select>
+              </div>
+              <div class="form-group"><label>Pilih Siswa</label><select id="raporPilihSiswa"><option value="">-- Pilih siswa --</option></select></div>
+            </div>
+            <button type="button" class="btn-primary" id="btnTampilkanRapor">Tampilkan Rapor</button>
+            <p class="form-msg" id="msgRaporPD"></p>
+          </div>
+        </div>
+
+        <div class="feature-panel" id="panelRaporCetak" style="display:none;">
+          <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
+            <button type="button" class="btn-primary" onclick="window.print()">🖨️ Cetak Rapor</button>
+          </div>
+          <div id="raporCetakArea"></div>
+        </div>
+      </div>
+
       <div class="view" id="view-jurnal">
         <div class="feature-panel">
           <h3>Isi Jurnal Mengajar Hari Ini</h3>
@@ -947,7 +995,7 @@ syncSidebarBackdrop();
 
 const judulView = {
   beranda: 'Beranda', absensi: 'Absensi Siswa', nilai: 'Nilai Siswa',
-  jadwal: 'Jadwal Mengajar', siswaAsuh: 'Siswa Asuh', perangkatAjar: 'Perangkat Ajar', catatanWali: 'Catatan Wali Kelas', rekapKehadiran: 'Rekap Kehadiran', absensiApel: 'Absensi Apel', jurnal: 'Jurnal Mengajar', bankMateri: 'Bank Materi', presensiDiri: 'Presensi Diri', cuti: 'Ajukan Cuti', pengumuman: 'Pengumuman'
+  jadwal: 'Jadwal Mengajar', siswaAsuh: 'Siswa Asuh', perangkatAjar: 'Perangkat Ajar', catatanWali: 'Catatan Wali Kelas', raporPD: 'Rapor Peserta Didik', rekapKehadiran: 'Rekap Kehadiran', absensiApel: 'Absensi Apel', jurnal: 'Jurnal Mengajar', bankMateri: 'Bank Materi', presensiDiri: 'Presensi Diri', cuti: 'Ajukan Cuti', pengumuman: 'Pengumuman'
 };
 const dataDimuat = {};
 
@@ -982,6 +1030,7 @@ document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
       if (target === 'siswaAsuh') muatSiswaAsuh();
       if (target === 'perangkatAjar') muatPerangkatAjarAwal();
       if (target === 'catatanWali') muatCatatanWaliAwal();
+      if (target === 'raporPD') muatRaporAwal();
       if (target === 'rekapKehadiran') muatRekapKehadiranKelas();
       if (target === 'absensiApel') muatAbsensiApel();
       if (target === 'jurnal') muatJurnal();
@@ -2060,6 +2109,117 @@ document.getElementById('btnSimpanCatatanWali').addEventListener('click', async 
   }
   btn.disabled = false;
 });
+
+/* ===== RAPOR PESERTA DIDIK (khusus Wali Kelas) ===== */
+async function muatRaporAwal() {
+  const kelas = await cekKelasWali();
+  const info = document.getElementById('infoRaporWali');
+  const wrap = document.getElementById('wrapRaporWali');
+  document.getElementById('panelRaporCetak').style.display = 'none';
+  if (!kelas) {
+    info.innerHTML = 'Menu ini khusus untuk Wali Kelas. Anda tidak terdaftar sebagai Wali Kelas di sistem — cukup pastikan nilai dan TP mapel Anda sudah lengkap di menu Nilai dan Perangkat Ajar, nanti akan otomatis terpakai saat Wali Kelas mencetak rapor.';
+    wrap.style.display = 'none';
+    return;
+  }
+  info.innerHTML = 'Anda adalah Wali Kelas <strong>' + esc(kelas) + '</strong>. Pilih siswa untuk melihat/mencetak rapor.';
+  wrap.style.display = 'block';
+  document.getElementById('raporKelasLabel').value = kelas;
+
+  const selSiswa = document.getElementById('raporPilihSiswa');
+  selSiswa.innerHTML = '<option value="">Memuat...</option>';
+  try {
+    const hasil = await jsonpCall('siswa_list', { kelas });
+    if (hasil.success && hasil.data.length) {
+      selSiswa.innerHTML = '<option value="">-- Pilih siswa --</option>' +
+        hasil.data.slice().sort((a,b)=>a.Nama.localeCompare(b.Nama))
+          .map(s => '<option value="' + esc(s.NISN) + '">' + esc(s.Nama) + '</option>').join('');
+    } else {
+      selSiswa.innerHTML = '<option value="">Belum ada siswa di kelas ini</option>';
+    }
+  } catch (e) {
+    selSiswa.innerHTML = '<option value="">Gagal memuat siswa</option>';
+  }
+}
+
+document.getElementById('btnTampilkanRapor').addEventListener('click', async function() {
+  const nisn = document.getElementById('raporPilihSiswa').value;
+  const semester = document.getElementById('raporSemester').value;
+  const tahunAjaran = document.getElementById('raporTahunAjaran').value;
+  const msg = document.getElementById('msgRaporPD');
+  const panel = document.getElementById('panelRaporCetak');
+  const area = document.getElementById('raporCetakArea');
+  msg.textContent = '';
+  if (!nisn) { msg.textContent = 'Pilih siswa dulu'; msg.className = 'form-msg error'; return; }
+
+  this.disabled = true;
+  try {
+    const hasil = await jsonpCall('rapor_siswa', { nisn, semester, tahunAjaran });
+    if (!hasil.success) {
+      msg.textContent = hasil.error || 'Gagal memuat rapor';
+      msg.className = 'form-msg error';
+      panel.style.display = 'none';
+      return;
+    }
+    area.innerHTML = renderRaporHTML(hasil);
+    panel.style.display = 'block';
+  } catch (e) {
+    msg.textContent = 'Gagal terhubung ke server';
+    msg.className = 'form-msg error';
+  }
+  this.disabled = false;
+});
+
+function renderRaporHTML(d) {
+  const s = d.siswa;
+  const namaSemester = String(d.semester) === '1' ? 'Ganjil' : 'Genap';
+  const baitIdentitas = (label, value) => '<div><b>' + label + '</b><span>: ' + esc(value || '-') + '</span></div>';
+
+  const baitNilai = (d.nilai || []).map(n =>
+    '<tr><td>' + esc(n.mapel) + '</td><td style="text-align:center;">' + esc(n.nilaiAkhir === '' ? '-' : n.nilaiAkhir) + '</td><td>' + esc(n.deskripsi) + '</td></tr>'
+  ).join('') || '<tr><td colspan="3" style="text-align:center;">Belum ada nilai yang diinput</td></tr>';
+
+  const a = d.absensi || {};
+
+  return `
+    <div class="rapor-sheet">
+      <h2>LAPORAN HASIL BELAJAR PESERTA DIDIK</h2>
+      <div class="rapor-sub">SMA Negeri 30 Halmahera Selatan — Semester ${esc(namaSemester)} Tahun Ajaran ${esc(d.tahunAjaran)}</div>
+      <div class="rapor-identitas">
+        ${baitIdentitas('Nama Peserta Didik', s.Nama)}
+        ${baitIdentitas('NISN / NIS', (s.NISN || '-') + ' / ' + (s.NIS || '-'))}
+        ${baitIdentitas('Kelas', s.Kelas)}
+        ${baitIdentitas('Jenis Kelamin', s.JenisKelamin === 'L' ? 'Laki-laki' : (s.JenisKelamin === 'P' ? 'Perempuan' : '-'))}
+        ${baitIdentitas('Tempat, Tanggal Lahir', (s.TempatLahir || '-') + ', ' + (s.TanggalLahir || '-'))}
+        ${baitIdentitas('Agama', s.Agama)}
+        ${baitIdentitas('Asal Sekolah', s.AsalSekolah)}
+        ${baitIdentitas('Alamat', s.Alamat)}
+        ${baitIdentitas('Nama Ayah / Pekerjaan', (s.NamaAyah || '-') + ' / ' + (s.PekerjaanAyah || '-'))}
+        ${baitIdentitas('Nama Ibu / Pekerjaan', (s.NamaIbu || '-') + ' / ' + (s.PekerjaanIbu || '-'))}
+        ${s.NamaWali ? baitIdentitas('Nama Wali / Pekerjaan', (s.NamaWali || '-') + ' / ' + (s.PekerjaanWali || '-')) : ''}
+      </div>
+
+      <table>
+        <thead><tr><th style="width:28%;">Mata Pelajaran</th><th style="width:10%;">Nilai Akhir</th><th>Capaian Kompetensi</th></tr></thead>
+        <tbody>${baitNilai}</tbody>
+      </table>
+
+      <table>
+        <thead><tr><th>Sakit</th><th>Izin</th><th>Alpa</th></tr></thead>
+        <tbody><tr><td style="text-align:center;">${a.sakit || 0}</td><td style="text-align:center;">${a.izin || 0}</td><td style="text-align:center;">${a.alpa || 0}</td></tr></tbody>
+      </table>
+
+      <table>
+        <thead><tr><th>Catatan Wali Kelas</th></tr></thead>
+        <tbody><tr><td>${esc(d.catatanWali || '-')}</td></tr></tbody>
+      </table>
+
+      <div class="rapor-ttd">
+        <div>Orang Tua / Wali<div class="ttd-line">&nbsp;</div></div>
+        <div>Wali Kelas<div class="ttd-line">&nbsp;</div></div>
+      </div>
+    </div>
+  `;
+}
 
 document.getElementById('btnSimpanPagi').addEventListener('click', async function() {
   const tanggal = document.getElementById('apelTanggal').value || tanggalHariIni();
