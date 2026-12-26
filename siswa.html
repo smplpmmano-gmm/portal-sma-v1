@@ -150,6 +150,22 @@
 
   .announce-list .notice-item{ cursor:default; }
 
+  .angket-item{ display:flex; align-items:center; justify-content:space-between; gap:12px; border-radius:12px; padding:14px; background:var(--cream); }
+  .angket-item + .angket-item{ margin-top:10px; }
+  .angket-item .at-title{ font-size:13.5px; font-weight:700; color:var(--navy); }
+  .angket-item .at-sub{ font-size:11.5px; color:var(--text-muted); margin-top:2px; }
+  .angket-btn{ background:var(--mustard); color:var(--navy); border:none; padding:8px 16px; border-radius:10px; font-size:12.5px; font-weight:700; cursor:pointer; flex-shrink:0; }
+  .angket-btn:disabled{ background:#e2e8f0; color:var(--text-muted); cursor:not-allowed; }
+  .soal-kelompok{ font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--text-muted); margin:18px 0 8px; }
+  .soal-kelompok:first-child{ margin-top:0; }
+  .soal-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+  .soal-teks{ font-size:13.5px; color:#334155; flex:1; min-width:200px; }
+  .soal-opsi{ display:flex; gap:8px; flex-shrink:0; }
+  .soal-opsi label{ display:flex; align-items:center; gap:5px; font-size:12.5px; cursor:pointer; padding:6px 10px; border-radius:8px; border:1px solid var(--border); }
+  .soal-opsi input{ accent-color:var(--navy); }
+  .angket-kirim-btn{ margin-top:16px; width:100%; background:var(--mustard); color:var(--navy); border:none; padding:12px; border-radius:12px; font-weight:700; cursor:pointer; font-size:13.5px; }
+  .angket-batal-btn{ background:var(--cream); border:none; padding:8px 14px; border-radius:10px; font-size:12.5px; font-weight:600; color:var(--navy); cursor:pointer; }
+
   @media (max-width: 900px){
     .page-wrap{ padding:0; }
     .shell{ border-radius:0; min-height:100vh; }
@@ -351,10 +367,21 @@
 
       <!-- VIEW: ANGKET -->
       <div class="menu-view" id="view-angket">
-        <div class="placeholder-box">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.5"><path d="M19 5c-1.5 0-3 .5-4 1.5A5.5 5.5 0 0 0 11 9c-1-1.5-2.5-2-4-2C4.5 7 3 8.5 3 11c0 4 6 8 8 9 2-1 8-5 8-9 0-2.5-1.5-4-3.5-4Z"/></svg>
-          <h4>Angket AKPD/Minat Bakat</h4>
-          <p>Menu ini akan dibangun berikutnya memakai fungsi angketSesi_list, angketButirSoal, angketRespon_simpan, dan angketSudahIsi yang sudah ada di Code.gs.</p>
+        <div id="angketDaftarWrap">
+          <div class="panel">
+            <h3>Sesi Angket Tersedia</h3>
+            <div id="daftarSesiAngket"><div class="dp-empty">Memuat...</div></div>
+          </div>
+        </div>
+        <div id="angketFormWrap" style="display:none;">
+          <div class="panel">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; gap:10px;">
+              <h3 id="angketFormJudul" style="margin:0;"></h3>
+              <button class="angket-batal-btn" onclick="batalIsiAngket()">Batal</button>
+            </div>
+            <div id="angketSoalList"><div class="dp-empty">Memuat soal...</div></div>
+            <button class="angket-kirim-btn" onclick="kirimAngket()">Kirim Jawaban</button>
+          </div>
         </div>
       </div>
 
@@ -505,6 +532,136 @@ function pindahMenu(target) {
   }
 
   if (target === 'pengumuman') renderDaftarPengumumanPenuh();
+  if (target === 'angket') muatAngketSiswa();
+}
+
+/* ===== ANGKET AKPD / MINAT BAKAT ===== */
+let sesiAngketAktif = null;
+
+async function muatAngketSiswa() {
+  document.getElementById('angketFormWrap').style.display = 'none';
+  document.getElementById('angketDaftarWrap').style.display = 'block';
+  const wrap = document.getElementById('daftarSesiAngket');
+  wrap.innerHTML = '<div class="dp-empty">Memuat...</div>';
+  try {
+    const hasil = await jsonpCall('angketSesi_list', {});
+    if (!hasil.success) { wrap.innerHTML = '<div class="dp-empty">Gagal memuat data angket.</div>'; return; }
+
+    const kelasAwalan = (sesi.kelas || '').split('-')[0];
+    const relevan = hasil.data.filter(function(s) {
+      const sasaran = (s.SasaranKelas || '').toString().trim();
+      const daftarSasaran = sasaran.split(',').map(function(x) { return x.trim(); });
+      return daftarSasaran.indexOf(sesi.kelas) !== -1 || daftarSasaran.indexOf(kelasAwalan) !== -1;
+    });
+
+    if (!relevan.length) {
+      wrap.innerHTML = '<div class="dp-empty">Belum ada sesi angket untuk kelasmu.</div>';
+      return;
+    }
+
+    const potongan = [];
+    for (const s of relevan) {
+      let statusLabel, tombol;
+      const sudahLewat = s.BatasWaktu ? (new Date() > new Date(s.BatasWaktu)) : false;
+      if (s.Status === 'Ditutup') {
+        statusLabel = 'Sesi sudah ditutup oleh BK';
+        tombol = '<button class="angket-btn" disabled>Ditutup</button>';
+      } else if (sudahLewat) {
+        statusLabel = 'Waktu pengisian sudah habis';
+        tombol = '<button class="angket-btn" disabled>Waktu Habis</button>';
+      } else {
+        const cekIsi = await jsonpCall('angketSudahIsi', { sesiId: s.ID, nisn: sesi.refID });
+        if (cekIsi.sudahIsi) {
+          statusLabel = 'Sudah kamu isi, terima kasih';
+          tombol = '<button class="angket-btn" disabled>Sudah Diisi</button>';
+        } else {
+          statusLabel = 'Batas waktu: ' + (s.BatasWaktu ? new Date(s.BatasWaktu).toLocaleString('id-ID') : '-');
+          const judulAman = (s.Judul || '').replace(/'/g, "\\'");
+          tombol = '<button class="angket-btn" onclick="bukaFormIsiAngket(\'' + s.ID + '\',\'' + s.JenisAngket + '\',\'' + kelasAwalan + '\',\'' + judulAman + '\')">Isi Sekarang</button>';
+        }
+      }
+      potongan.push('<div class="angket-item"><div><div class="at-title">' + (s.Judul || '') + ' (' + (s.JenisAngket || '') + ')</div><div class="at-sub">' + statusLabel + '</div></div>' + tombol + '</div>');
+    }
+    wrap.innerHTML = potongan.join('');
+  } catch (e) {
+    console.error('Gagal muat angket', e);
+    wrap.innerHTML = '<div class="dp-empty">Gagal memuat data angket.</div>';
+  }
+}
+
+async function bukaFormIsiAngket(sesiId, jenisAngket, kelasAwalan, judul) {
+  sesiAngketAktif = { sesiId: sesiId, jenisAngket: jenisAngket };
+  document.getElementById('angketFormJudul').textContent = judul;
+  document.getElementById('angketDaftarWrap').style.display = 'none';
+  document.getElementById('angketFormWrap').style.display = 'block';
+
+  const list = document.getElementById('angketSoalList');
+  list.innerHTML = '<div class="dp-empty">Memuat soal...</div>';
+
+  try {
+    const hasil = await jsonpCall('angketButirSoal', { jenisAngket: jenisAngket, kelas: kelasAwalan });
+    if (!hasil.success || !hasil.data.length) {
+      list.innerHTML = '<div class="dp-empty">Soal belum tersedia untuk kelasmu.</div>';
+      return;
+    }
+    let kelompokTerakhir = null;
+    let html = '';
+    hasil.data.forEach(function(soal) {
+      if (soal.kelompok !== kelompokTerakhir) {
+        html += '<div class="soal-kelompok">' + (soal.kelompok || '') + '</div>';
+        kelompokTerakhir = soal.kelompok;
+      }
+      html += '<div class="soal-row"><div class="soal-teks">' + soal.no + '. ' + soal.pernyataan + '</div>' +
+        '<div class="soal-opsi">' +
+        '<label><input type="radio" name="soal_' + soal.id + '" value="ya"> Ya</label>' +
+        '<label><input type="radio" name="soal_' + soal.id + '" value="tidak"> Tidak</label>' +
+        '</div></div>';
+    });
+    list.innerHTML = html;
+  } catch (e) {
+    console.error('Gagal muat soal', e);
+    list.innerHTML = '<div class="dp-empty">Gagal memuat soal.</div>';
+  }
+}
+
+function batalIsiAngket() {
+  document.getElementById('angketFormWrap').style.display = 'none';
+  document.getElementById('angketDaftarWrap').style.display = 'block';
+  sesiAngketAktif = null;
+}
+
+async function kirimAngket() {
+  if (!sesiAngketAktif) return;
+  const baris = document.querySelectorAll('#angketSoalList .soal-row');
+  const terjawab = document.querySelectorAll('#angketSoalList input[type="radio"]:checked');
+  if (terjawab.length < baris.length) {
+    alert('Mohon jawab semua pernyataan terlebih dahulu.');
+    return;
+  }
+  const jawaban = {};
+  terjawab.forEach(function(r) {
+    const id = r.name.replace('soal_', '');
+    jawaban[id] = (r.value === 'ya');
+  });
+  try {
+    const hasil = await jsonpCall('angketRespon_simpan', {
+      sesiId: sesiAngketAktif.sesiId,
+      nisn: sesi.refID,
+      namaSiswa: sesi.namaLengkap,
+      kelas: sesi.kelas,
+      jawabanJSON: JSON.stringify(jawaban)
+    });
+    if (hasil.success) {
+      alert('Jawaban berhasil dikirim. Terima kasih!');
+      batalIsiAngket();
+      muatAngketSiswa();
+    } else {
+      alert(hasil.error || 'Gagal mengirim jawaban.');
+    }
+  } catch (e) {
+    console.error('Gagal kirim angket', e);
+    alert('Gagal terhubung ke server.');
+  }
 }
 
 /* ===== PENGUMUMAN ===== */
