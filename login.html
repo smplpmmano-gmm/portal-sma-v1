@@ -35,8 +35,12 @@
     .role-tab.active{ background:var(--navy); color:#fff; box-shadow:0 8px 16px -6px rgba(3,27,62,.5); }
     .role-tab:not(.active):hover{ background:#f1efe6; }
 
-    .field{ transition:box-shadow .2s ease, border-color .2s ease; }
+    .field{ transition:box-shadow .2s ease, border-color .2s ease; min-width:0; }
     .field:focus-within{ border-color:var(--gold); box-shadow:0 0 0 4px rgba(243,156,18,.18); }
+    /* Wajib: tanpa min-width:0 ini, <input> menolak menyusut di layar sempit (bawaan browser),
+       akibatnya tombol mata di sebelahnya terdorong keluar kartu ke pinggir layar di HP */
+    .field input{ min-width:0; }
+    body{ overflow-x:hidden; }
 
     .btn-login{ background:var(--gold); color:var(--navy); transition:transform .15s ease, box-shadow .2s ease, opacity .15s ease; }
     .btn-login:hover{ transform:translateY(-2px); box-shadow:0 14px 24px -8px rgba(243,156,18,.5); }
