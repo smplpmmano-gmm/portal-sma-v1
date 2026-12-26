@@ -143,6 +143,8 @@
   .btn-primary{ padding:11px 22px; border:none; border-radius:10px; background:var(--navy); color:#fff; font-size:13.5px; font-weight:600; cursor:pointer; transition:opacity .15s ease, transform .12s ease; }
   .btn-primary:hover{ opacity:0.9; }
   .btn-primary:active{ transform:scale(0.96); }
+  .pa-tab-btn{ opacity:0.5; background:var(--navy); }
+  .pa-tab-btn.active{ opacity:1; background:var(--mustard); color:var(--navy); }
   .btn-primary:disabled{ opacity:0.6; cursor:not-allowed; }
   .form-msg{ font-size:12.5px; margin-top:10px; min-height:16px; }
   .form-msg.success{ color:#15803d; }
@@ -220,6 +222,10 @@
         <button class="nav-item" data-view="siswaAsuh">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           Siswa Asuh
+        </button>
+        <button class="nav-item" data-view="perangkatAjar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
+          Perangkat Ajar
         </button>
         <button class="nav-item" data-view="jurnal">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
@@ -483,6 +489,69 @@
         </div>
       </div>
 
+      <div class="view" id="view-perangkatAjar">
+        <div class="feature-panel">
+          <h3>Perangkat Ajar</h3>
+          <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:16px;">
+            Susun Analisis Alokasi Waktu, Prota, Prosem, dan CP/ATP/KKTP/TP untuk mapel yang Bapak/Ibu ampu.
+            Data murni diisi sendiri — tidak ada pembuatan otomatis, portal hanya membantu menghitung dan menyimpan.
+          </p>
+          <div class="form-grid">
+            <div class="form-group"><label>Mapel - Kelas</label><select id="paMapelKelas"><option value="">-- Pilih --</option></select></div>
+            <div class="form-group"><label>Tahun Ajaran</label><input type="text" id="paTahunAjaran" value="2026/2027"></div>
+            <div class="form-group"><label>Semester</label><select id="paSemester"><option value="1">1 (Ganjil)</option><option value="2">2 (Genap)</option></select></div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 18px;">
+            <button type="button" class="btn-primary pa-tab-btn active" data-pa-tab="analisis">Analisis Waktu</button>
+            <button type="button" class="btn-primary pa-tab-btn" data-pa-tab="prota">Prota</button>
+            <button type="button" class="btn-primary pa-tab-btn" data-pa-tab="prosem">Prosem</button>
+            <button type="button" class="btn-primary pa-tab-btn" data-pa-tab="cpatp">CP / ATP / KKTP / TP</button>
+          </div>
+
+          <div class="pa-tab" id="paTab-analisis">
+            <div class="table-wrap"><table class="data-table" id="tableAnalisisWaktu"><thead><tr><th>Bulan</th><th>Minggu Efektif</th><th>Hari Efektif</th></tr></thead><tbody><tr><td colspan="3" class="empty-state">Pilih mapel-kelas &amp; semester dulu</td></tr></tbody></table></div>
+            <div style="margin-top:10px; font-size:13px;">Total Minggu Efektif Semester ini: <strong id="paTotalMinggu">-</strong></div>
+            <div class="form-group" style="max-width:260px; margin-top:12px;"><label>JP per Minggu (mapel ini)</label><input type="number" id="paJPMinggu" min="0"></div>
+            <div style="font-size:13px; margin-top:6px;">Total JP Tersedia Semester ini: <strong id="paTotalJP">-</strong></div>
+          </div>
+
+          <div class="pa-tab" id="paTab-prota" style="display:none;">
+            <form id="formProta" class="form-grid" style="margin-bottom:10px;">
+              <div class="form-group"><label>No Urut</label><input type="number" name="noUrut" min="1" value="1" required></div>
+              <div class="form-group" style="grid-column:span 2;"><label>Materi Pokok</label><input type="text" name="materiPokok" required></div>
+              <div class="form-group"><label>Alokasi JP</label><input type="number" name="alokasiJP" min="0" required></div>
+              <div class="form-group" style="grid-column:span 2;"><label>Keterangan</label><input type="text" name="keterangan"></div>
+            </form>
+            <button type="button" class="btn-primary" id="btnTambahProta" style="margin-bottom:14px;">Tambah ke Prota</button>
+            <div class="table-wrap"><table class="data-table" id="tableProta"><thead><tr><th>No</th><th>Materi Pokok</th><th>JP</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody><tr><td colspan="5" class="empty-state">Belum ada data</td></tr></tbody></table></div>
+          </div>
+
+          <div class="pa-tab" id="paTab-prosem" style="display:none;">
+            <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">Pilih materi dari Prota, lalu bagi alokasi JP-nya ke bulan-bulan di semester ini.</p>
+            <div class="form-group" style="max-width:360px;"><label>Materi Pokok (dari Prota)</label><select id="paProsemMateri"></select></div>
+            <div class="table-wrap" style="margin-top:12px;"><table class="data-table" id="tableProsem"><thead><tr><th>Bulan</th><th>JP Rencana</th></tr></thead><tbody></tbody></table></div>
+            <button type="button" class="btn-primary" id="btnSimpanProsem" style="margin-top:10px;">Simpan Prosem</button>
+            <div class="form-msg" id="msgProsem"></div>
+          </div>
+
+          <div class="pa-tab" id="paTab-cpatp" style="display:none;">
+            <form id="formCpAtp" class="form-grid" style="margin-bottom:10px;">
+              <div class="form-group"><label>Elemen</label><input type="text" name="elemen"></div>
+              <div class="form-group"><label>Fase (ambil CP resmi)</label>
+                <div style="display:flex; gap:6px;"><select id="paFase" style="flex:1;"><option value="E">E (Kelas X)</option><option value="F">F (Kelas XI-XII)</option></select><button type="button" class="btn-primary" id="btnAmbilCP" style="padding:0 12px;">Ambil CP</button></div>
+              </div>
+              <div class="form-group" style="grid-column:1/-1;"><label>CP (Capaian Pembelajaran)</label><textarea name="cp"></textarea></div>
+              <div class="form-group" style="grid-column:1/-1;"><label>ATP (Alur Tujuan Pembelajaran)</label><textarea name="atp"></textarea></div>
+              <div class="form-group" style="grid-column:1/-1;"><label>KKTP (Kriteria Ketercapaian Tujuan Pembelajaran)</label><textarea name="kktp"></textarea></div>
+              <div class="form-group" style="grid-column:span 2;"><label>TP (Tujuan Pembelajaran)</label><input type="text" name="tp"></div>
+              <div class="form-group"><label>Pertemuan Ke-</label><input type="text" name="pertemuan"></div>
+            </form>
+            <button type="button" class="btn-primary" id="btnTambahCpAtp" style="margin-bottom:14px;">Tambah Baris</button>
+            <div class="table-wrap"><table class="data-table" id="tableCpAtp"><thead><tr><th>Elemen</th><th>TP</th><th>Pertemuan</th><th>Aksi</th></tr></thead><tbody><tr><td colspan="4" class="empty-state">Belum ada data</td></tr></tbody></table></div>
+          </div>
+        </div>
+      </div>
+
       <div class="view" id="view-jurnal">
         <div class="feature-panel">
           <h3>Isi Jurnal Mengajar Hari Ini</h3>
@@ -726,7 +795,7 @@ syncSidebarBackdrop();
 
 const judulView = {
   beranda: 'Beranda', absensi: 'Absensi Siswa', nilai: 'Nilai Siswa',
-  jadwal: 'Jadwal Mengajar', siswaAsuh: 'Siswa Asuh', rekapKehadiran: 'Rekap Kehadiran', absensiApel: 'Absensi Apel', jurnal: 'Jurnal Mengajar', bankMateri: 'Bank Materi', presensiDiri: 'Presensi Diri', cuti: 'Ajukan Cuti', pengumuman: 'Pengumuman'
+  jadwal: 'Jadwal Mengajar', siswaAsuh: 'Siswa Asuh', perangkatAjar: 'Perangkat Ajar', rekapKehadiran: 'Rekap Kehadiran', absensiApel: 'Absensi Apel', jurnal: 'Jurnal Mengajar', bankMateri: 'Bank Materi', presensiDiri: 'Presensi Diri', cuti: 'Ajukan Cuti', pengumuman: 'Pengumuman'
 };
 const dataDimuat = {};
 
@@ -759,6 +828,7 @@ document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
       if (target === 'nilai') muatNilai();
       if (target === 'jadwal') muatJadwal();
       if (target === 'siswaAsuh') muatSiswaAsuh();
+      if (target === 'perangkatAjar') muatPerangkatAjarAwal();
       if (target === 'rekapKehadiran') muatRekapKehadiranKelas();
       if (target === 'absensiApel') muatAbsensiApel();
       if (target === 'jurnal') muatJurnal();
@@ -1494,6 +1564,214 @@ document.getElementById('chkSemuaIstirahat').addEventListener('change', function
   const centang = this.checked;
   document.querySelectorAll('#tableApel tbody .chkIstirahat').forEach(chk => { if (!chk.disabled) chk.checked = centang; });
 });
+
+/* ===== PERANGKAT AJAR: Analisis Waktu, Prota, Prosem, CP/ATP/KKTP/TP ===== */
+let paDaftarMapelKelas = [];
+let paProtaSaatIni = [];
+let paKalenderEfektifSaatIni = [];
+let paCpAtpSaatIni = [];
+let paTabAktif = 'analisis';
+
+function paMapelTerpilih() {
+  const v = document.getElementById('paMapelKelas').value;
+  if (!v) return null;
+  const [mapel, kelas] = v.split('||');
+  return { mapel, kelas };
+}
+
+async function muatPerangkatAjarAwal() {
+  if (!paDaftarMapelKelas.length) {
+    try {
+      const hasil = await jsonpCall('jadwal_mengajar', { nip: SESI.refID });
+      if (hasil.success) {
+        const unik = {};
+        hasil.data.forEach(j => { unik[j.Mapel + '||' + j.Kelas] = true; });
+        paDaftarMapelKelas = Object.keys(unik);
+        const sel = document.getElementById('paMapelKelas');
+        paDaftarMapelKelas.forEach(v => {
+          const [mapel, kelas] = v.split('||');
+          const opt = document.createElement('option');
+          opt.value = v; opt.textContent = mapel + ' - ' + kelas;
+          sel.appendChild(opt);
+        });
+      }
+    } catch (e) {}
+  }
+  paMuatTabAktif();
+}
+
+document.querySelectorAll('.pa-tab-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.pa-tab-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    document.querySelectorAll('.pa-tab').forEach(t => t.style.display = 'none');
+    paTabAktif = this.dataset.paTab;
+    document.getElementById('paTab-' + paTabAktif).style.display = 'block';
+    paMuatTabAktif();
+  });
+});
+['paMapelKelas', 'paTahunAjaran', 'paSemester'].forEach(id => {
+  document.getElementById(id).addEventListener('change', paMuatTabAktif);
+});
+
+function paMuatTabAktif() {
+  if (paTabAktif === 'analisis') muatAnalisisWaktu();
+  else if (paTabAktif === 'prota') muatProta();
+  else if (paTabAktif === 'prosem') muatProsemAwal();
+  else if (paTabAktif === 'cpatp') muatCpAtp();
+}
+
+async function muatAnalisisWaktu() {
+  const tbody = document.querySelector('#tableAnalisisWaktu tbody');
+  const tahunAjaran = document.getElementById('paTahunAjaran').value;
+  const semester = document.getElementById('paSemester').value;
+  tbody.innerHTML = '<tr><td colspan="3" class="empty-state">Memuat...</td></tr>';
+  try {
+    const hasil = await jsonpCall('kalenderEfektif_list', { tahunAjaran });
+    paKalenderEfektifSaatIni = (hasil.data || []).filter(r => String(r.Semester) === String(semester));
+    if (!paKalenderEfektifSaatIni.length) {
+      tbody.innerHTML = '<tr><td colspan="3" class="empty-state">Data kalender efektif belum ada untuk tahun ajaran ini.</td></tr>';
+      document.getElementById('paTotalMinggu').textContent = '-';
+      document.getElementById('paTotalJP').textContent = '-';
+      return;
+    }
+    tbody.innerHTML = paKalenderEfektifSaatIni.map(r => '<tr><td>' + esc(r.Bulan) + '</td><td>' + r.MingguEfektif + '</td><td>' + r.HariEfektif + '</td></tr>').join('');
+    const totalMinggu = paKalenderEfektifSaatIni.reduce((a, r) => a + Number(r.MingguEfektif || 0), 0);
+    document.getElementById('paTotalMinggu').textContent = totalMinggu;
+    hitungTotalJP();
+  } catch (e) {
+    tbody.innerHTML = '<tr><td colspan="3" class="empty-state">Gagal memuat data.</td></tr>';
+  }
+}
+function hitungTotalJP() {
+  const totalMinggu = paKalenderEfektifSaatIni.reduce((a, r) => a + Number(r.MingguEfektif || 0), 0);
+  const jpMinggu = Number(document.getElementById('paJPMinggu').value || 0);
+  document.getElementById('paTotalJP').textContent = (totalMinggu * jpMinggu) || '-';
+}
+document.getElementById('paJPMinggu').addEventListener('input', hitungTotalJP);
+
+async function muatProta() {
+  const tbody = document.querySelector('#tableProta tbody');
+  const pilih = paMapelTerpilih();
+  if (!pilih) { tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Pilih mapel - kelas dulu</td></tr>'; return; }
+  tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Memuat...</td></tr>';
+  try {
+    const hasil = await jsonpCall('prota_list', { nip: SESI.refID, mapel: pilih.mapel, kelas: pilih.kelas, tahunAjaran: document.getElementById('paTahunAjaran').value });
+    paProtaSaatIni = hasil.data || [];
+    if (!paProtaSaatIni.length) { tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Belum ada data Prota</td></tr>'; return; }
+    tbody.innerHTML = paProtaSaatIni.map(r => '<tr><td>' + r.NoUrut + '</td><td>' + esc(r.MateriPokok) + '</td><td>' + r.AlokasiJP + '</td><td>' + esc(r.Keterangan || '') + '</td><td><button type="button" class="btn-primary" style="padding:4px 10px;font-size:11px;" onclick="hapusProta(\'' + r.ID + '\')">Hapus</button></td></tr>').join('');
+  } catch (e) {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Gagal memuat data.</td></tr>';
+  }
+}
+document.getElementById('btnTambahProta').addEventListener('click', async function() {
+  const pilih = paMapelTerpilih();
+  if (!pilih) { alert('Pilih mapel - kelas dulu'); return; }
+  const form = document.getElementById('formProta');
+  const data = Object.fromEntries(new FormData(form).entries());
+  try {
+    await jsonpCall('prota_simpan', {
+      nip: SESI.refID, mapel: pilih.mapel, kelas: pilih.kelas, tahunAjaran: document.getElementById('paTahunAjaran').value,
+      noUrut: data.noUrut, materiPokok: data.materiPokok, alokasiJP: data.alokasiJP, keterangan: data.keterangan
+    });
+    form.reset();
+    muatProta();
+  } catch (e) { alert('Gagal menyimpan'); }
+});
+async function hapusProta(id) {
+  if (!confirm('Hapus materi Prota ini?')) return;
+  await jsonpCall('prota_hapus', { id });
+  muatProta();
+}
+
+async function muatProsemAwal() {
+  const pilih = paMapelTerpilih();
+  const sel = document.getElementById('paProsemMateri');
+  sel.innerHTML = '';
+  if (!pilih) { sel.innerHTML = '<option value="">Pilih mapel - kelas dulu</option>'; return; }
+  if (!paProtaSaatIni.length) {
+    const hasil = await jsonpCall('prota_list', { nip: SESI.refID, mapel: pilih.mapel, kelas: pilih.kelas, tahunAjaran: document.getElementById('paTahunAjaran').value });
+    paProtaSaatIni = hasil.data || [];
+  }
+  if (!paProtaSaatIni.length) { sel.innerHTML = '<option value="">Belum ada data Prota — isi dulu di tab Prota</option>'; return; }
+  sel.innerHTML = paProtaSaatIni.map(r => '<option value="' + r.ID + '">' + esc(r.MateriPokok) + ' (' + r.AlokasiJP + ' JP)</option>').join('');
+  muatTabelProsem();
+}
+document.getElementById('paProsemMateri').addEventListener('change', muatTabelProsem);
+
+async function muatTabelProsem() {
+  const protaId = document.getElementById('paProsemMateri').value;
+  const tbody = document.querySelector('#tableProsem tbody');
+  if (!protaId) { tbody.innerHTML = ''; return; }
+  if (!paKalenderEfektifSaatIni.length) {
+    const hasil = await jsonpCall('kalenderEfektif_list', { tahunAjaran: document.getElementById('paTahunAjaran').value });
+    paKalenderEfektifSaatIni = (hasil.data || []).filter(r => String(r.Semester) === String(document.getElementById('paSemester').value));
+  }
+  const hasilProsem = await jsonpCall('prosem_list', { protaId });
+  const petaProsem = {};
+  (hasilProsem.data || []).forEach(r => { petaProsem[r.Bulan] = r.JPRencana; });
+  tbody.innerHTML = paKalenderEfektifSaatIni.map(r =>
+    '<tr><td>' + esc(r.Bulan) + '</td><td><input type="number" min="0" class="prosemJP" data-bulan="' + esc(r.Bulan) + '" value="' + (petaProsem[r.Bulan] || 0) + '" style="width:80px;"></td></tr>'
+  ).join('');
+}
+document.getElementById('btnSimpanProsem').addEventListener('click', async function() {
+  const protaId = document.getElementById('paProsemMateri').value;
+  const semester = document.getElementById('paSemester').value;
+  const msg = document.getElementById('msgProsem');
+  if (!protaId) { msg.textContent = 'Pilih materi dulu'; return; }
+  msg.textContent = 'Menyimpan...';
+  try {
+    const inputs = document.querySelectorAll('#tableProsem .prosemJP');
+    for (const inp of inputs) {
+      await jsonpCall('prosem_simpan', { protaId, semester, bulan: inp.dataset.bulan, jpRencana: inp.value });
+    }
+    msg.textContent = 'Prosem tersimpan.';
+  } catch (e) { msg.textContent = 'Gagal menyimpan.'; }
+});
+
+async function muatCpAtp() {
+  const tbody = document.querySelector('#tableCpAtp tbody');
+  const pilih = paMapelTerpilih();
+  if (!pilih) { tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Pilih mapel - kelas dulu</td></tr>'; return; }
+  tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Memuat...</td></tr>';
+  try {
+    const hasil = await jsonpCall('perangkatAjar_list', { nip: SESI.refID, mapel: pilih.mapel, kelas: pilih.kelas, tahunAjaran: document.getElementById('paTahunAjaran').value, semester: document.getElementById('paSemester').value });
+    paCpAtpSaatIni = hasil.data || [];
+    if (!paCpAtpSaatIni.length) { tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Belum ada data</td></tr>'; return; }
+    tbody.innerHTML = paCpAtpSaatIni.map(r => '<tr><td>' + esc(r.Elemen || '-') + '</td><td>' + esc(r.TP || '-') + '</td><td>' + esc(r.Pertemuan || '-') + '</td><td><button type="button" class="btn-primary" style="padding:4px 10px;font-size:11px;" onclick="hapusCpAtp(\'' + r.ID + '\')">Hapus</button></td></tr>').join('');
+  } catch (e) {
+    tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Gagal memuat data.</td></tr>';
+  }
+}
+document.getElementById('btnAmbilCP').addEventListener('click', async function() {
+  const pilih = paMapelTerpilih();
+  if (!pilih) { alert('Pilih mapel - kelas dulu'); return; }
+  const fase = document.getElementById('paFase').value;
+  try {
+    const hasil = await jsonpCall('cp_ambil', { mapel: pilih.mapel, fase });
+    if (hasil.success) document.querySelector('#formCpAtp [name="cp"]').value = hasil.data;
+    else alert(hasil.error || 'CP untuk mapel ini belum tersedia di data resmi, silakan isi manual.');
+  } catch (e) { alert('Gagal mengambil data CP'); }
+});
+document.getElementById('btnTambahCpAtp').addEventListener('click', async function() {
+  const pilih = paMapelTerpilih();
+  if (!pilih) { alert('Pilih mapel - kelas dulu'); return; }
+  const form = document.getElementById('formCpAtp');
+  const data = Object.fromEntries(new FormData(form).entries());
+  try {
+    await jsonpCall('perangkatAjar_simpan', {
+      nip: SESI.refID, mapel: pilih.mapel, kelas: pilih.kelas, tahunAjaran: document.getElementById('paTahunAjaran').value, semester: document.getElementById('paSemester').value,
+      elemen: data.elemen, cp: data.cp, atp: data.atp, kktp: data.kktp, tp: data.tp, pertemuan: data.pertemuan
+    });
+    form.reset();
+    muatCpAtp();
+  } catch (e) { alert('Gagal menyimpan'); }
+});
+async function hapusCpAtp(id) {
+  if (!confirm('Hapus baris ini?')) return;
+  await jsonpCall('perangkatAjar_hapus', { id });
+  muatCpAtp();
+}
 
 document.getElementById('btnSimpanPagi').addEventListener('click', async function() {
   const tanggal = document.getElementById('apelTanggal').value || tanggalHariIni();
