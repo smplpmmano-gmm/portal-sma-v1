@@ -45,6 +45,13 @@
     @keyframes blink{ 0%,100%{opacity:1;} 50%{opacity:.3;} }
     .live-dot{ animation:blink 1.6s ease-in-out infinite; }
 
+    /* Matikan ikon bawaan browser (HP) di field password supaya tidak tumpang tindih / menutupi tombol mata kita sendiri */
+    input[type=password]::-ms-reveal, input[type=password]::-ms-clear{ display:none; }
+    input::-webkit-contacts-auto-fill-button, input::-webkit-credentials-auto-fill-button{
+      visibility:hidden; display:none !important; pointer-events:none; position:absolute; right:0;
+    }
+    #eyeToggleBtn{ flex-shrink:0; min-width:28px; min-height:28px; display:flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent; }
+
     @media (max-width: 1023px){
       .mockup{ display:none; }
     }
@@ -123,12 +130,12 @@
         </div>
         <div class="field flex items-center gap-3 border border-gray-200 rounded-xl px-4 py-3">
           <i class="fa-solid fa-lock text-gray-400"></i>
-          <input type="password" id="passwordInput" placeholder="Password" class="flex-1 outline-none text-sm bg-transparent">
-          <button type="button" onclick="togglePassword()" class="text-gray-400 hover:text-gray-600">
+          <input type="password" id="passwordInput" placeholder="Password" autocomplete="current-password" class="flex-1 outline-none text-sm bg-transparent">
+          <button type="button" id="eyeToggleBtn" onclick="togglePassword()" class="text-gray-400 hover:text-gray-600">
             <i class="fa-regular fa-eye text-sm" id="eyeIcon"></i>
           </button>
         </div>
-        <div class="text-right -mt-2"><a href="#" class="text-xs font-medium text-blue-600 hover:underline">Lupa Password?</a></div>
+        <div class="text-right -mt-2"><a href="#" onclick="event.preventDefault(); tampilkanLupaPassword();" class="text-xs font-medium text-blue-600 hover:underline">Lupa Password?</a></div>
         <button type="submit" id="btnLogin" class="btn-login w-full font-semibold py-3.5 rounded-xl flex items-center justify-center gap-2 mt-1">
           <i class="fa-solid fa-right-to-bracket text-sm" id="btnIcon"></i>
           <span id="btnText">Login</span>
@@ -293,6 +300,28 @@
       btnIcon.className = 'fa-solid fa-right-to-bracket text-sm';
     }
   }
+</script>
+
+<!-- Modal Lupa Password -->
+<div id="modalLupaPassword" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background:rgba(3,27,62,0.55);">
+  <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl text-center">
+    <div class="w-14 h-14 rounded-full bg-gold/20 flex items-center justify-center mx-auto mb-4">
+      <i class="fa-solid fa-key text-gold text-xl"></i>
+    </div>
+    <h4 class="font-bold text-navy text-base mb-2">Lupa Password?</h4>
+    <p class="text-sm text-gray-500 mb-5">Reset password belum bisa dilakukan sendiri di sini. Silakan hubungi <strong>Admin/Operator sekolah</strong> untuk minta password Anda direset.</p>
+    <button onclick="document.getElementById('modalLupaPassword').classList.add('hidden')" class="bg-navy text-white text-sm font-semibold px-6 py-2.5 rounded-xl hover:opacity-90 transition">Mengerti</button>
+  </div>
+</div>
+<script>
+  function tampilkanLupaPassword() {
+    const modal = document.getElementById('modalLupaPassword');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+  document.getElementById('modalLupaPassword').addEventListener('click', function(e) {
+    if (e.target === this) { this.classList.add('hidden'); this.classList.remove('flex'); }
+  });
 </script>
 </body>
 </html>
