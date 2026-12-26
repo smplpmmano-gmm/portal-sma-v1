@@ -731,8 +731,8 @@
             </div>
             <div class="table-wrap">
               <table class="data-table" id="tableCatatanWali">
-                <thead><tr><th>Nama Siswa</th><th>Catatan Wali Kelas</th><th>Ekstrakurikuler</th></tr></thead>
-                <tbody><tr><td colspan="3" class="empty-state">Memuat...</td></tr></tbody>
+                <thead><tr><th>Nama Siswa</th><th>Catatan Wali Kelas</th><th>Ekstrakurikuler</th><th>Mapel Pilihan (khusus XI/XII)</th></tr></thead>
+                <tbody><tr><td colspan="4" class="empty-state">Memuat...</td></tr></tbody>
               </table>
             </div>
             <button type="button" class="btn-primary" id="btnSimpanCatatanWali" style="margin-top:14px;">Simpan Semua Catatan</button>
@@ -2083,22 +2083,23 @@ async function muatCatatanWaliAwal() {
 
 async function muatTabelCatatanWali() {
   const tbody = document.querySelector('#tableCatatanWali tbody');
-  tbody.innerHTML = '<tr><td colspan="3" class="empty-state">Memuat...</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Memuat...</td></tr>';
   const semester = document.getElementById('cwkSemester').value;
   const tahunAjaran = document.getElementById('cwkTahunAjaran').value;
   try {
     const hasil = await jsonpCall('catatanWaliKelas_list', { kelas: waliKelasSaya, semester, tahunAjaran });
     if (!hasil.success || !hasil.data.length) {
-      tbody.innerHTML = '<tr><td colspan="3" class="empty-state">Belum ada data siswa di kelas ini</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Belum ada data siswa di kelas ini</td></tr>';
       return;
     }
     tbody.innerHTML = hasil.data.map(s =>
       '<tr><td style="width:180px;">' + esc(s.nama) + '</td>' +
       '<td><textarea class="cwkCatatan" data-nisn="' + esc(s.nisn) + '" style="width:100%;min-height:64px;" placeholder="Tulis catatan perkembangan siswa...">' + esc(s.catatan) + '</textarea></td>' +
-      '<td><textarea class="cwkEkskul" data-nisn="' + esc(s.nisn) + '" style="width:100%;min-height:64px;" placeholder="Satu baris per ekskul, contoh:&#10;Pramuka : Baik&#10;Tim bola voli : Baik">' + esc(s.ekstrakurikuler) + '</textarea></td></tr>'
+      '<td><textarea class="cwkEkskul" data-nisn="' + esc(s.nisn) + '" style="width:100%;min-height:64px;" placeholder="Satu baris per ekskul, contoh:&#10;Pramuka : Baik&#10;Tim bola voli : Baik">' + esc(s.ekstrakurikuler) + '</textarea></td>' +
+      '<td><textarea class="cwkMapelPilihan" data-nisn="' + esc(s.nisn) + '" style="width:100%;min-height:64px;" placeholder="Hanya untuk Kelas XI/XII. Isi daftar mapel yang diambil siswa ini, pisahkan koma, contoh:&#10;Fisika, Ekonomi&#10;(kosongkan kalau Kelas X / tidak ada pilihan)">' + esc(s.mapelPilihan) + '</textarea></td></tr>'
     ).join('');
   } catch (e) {
-    tbody.innerHTML = '<tr><td colspan="3" class="empty-state">Gagal memuat data</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Gagal memuat data</td></tr>';
   }
 }
 
@@ -2116,9 +2117,12 @@ document.getElementById('btnSimpanCatatanWali').addEventListener('click', async 
   try {
     for (const ta of textareas) {
       const taEkskul = document.querySelector('#tableCatatanWali .cwkEkskul[data-nisn="' + ta.dataset.nisn + '"]');
+      const taMapelPilihan = document.querySelector('#tableCatatanWali .cwkMapelPilihan[data-nisn="' + ta.dataset.nisn + '"]');
       await jsonpCall('catatanWaliKelas_simpan', {
         nisn: ta.dataset.nisn, kelas: waliKelasSaya, semester, tahunAjaran, catatan: ta.value,
-        ekstrakurikuler: taEkskul ? taEkskul.value : '', nip: SESI.refID
+        ekstrakurikuler: taEkskul ? taEkskul.value : '',
+        mapelPilihan: taMapelPilihan ? taMapelPilihan.value : '',
+        nip: SESI.refID
       });
     }
     msg.textContent = 'Semua catatan tersimpan.';
