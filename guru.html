@@ -233,6 +233,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-4"/></svg>
           Rekap Kehadiran
         </button>
+        <button class="nav-item" data-view="absensiApel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Absensi Apel
+        </button>
         <button class="nav-item" data-view="cuti">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M9 16l2 2 4-4"/></svg>
           Ajukan Cuti
@@ -555,6 +559,38 @@
         </div>
       </div>
 
+      <div class="view" id="view-absensiApel">
+        <div class="feature-panel">
+          <h3>Absensi Apel (Wali Kelas)</h3>
+          <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:16px;">
+            Ceklis kehadiran harian 2 tahap: <strong>Apel Pagi</strong> (sebelum jam pertama) dan <strong>ceklis setelah istirahat</strong> (final).
+            Siswa yang dicentang pagi tapi tidak dicentang lagi setelah istirahat otomatis dianggap <strong>Bolos</strong>.
+            Siswa yang sudah mengajukan Izin/Sakit (dan disetujui lewat menu Pengajuan Izin) otomatis muncul berstatus Izin/Sakit, tidak perlu dicentang.
+          </p>
+          <div id="apelBelumWaliKelas" class="empty-state" style="display:none;">Bapak bukan Wali Kelas untuk kelas manapun saat ini. Hubungi Admin/TU untuk didaftarkan sebagai Wali Kelas di Data Guru.</div>
+          <div id="apelKontenWrap" style="display:none;">
+            <div class="form-grid">
+              <div class="form-group"><label>Kelas (Wali Kelas Anda)</label><input type="text" id="apelKelasLabel" disabled></div>
+              <div class="form-group"><label>Tanggal</label><input type="date" id="apelTanggal"></div>
+            </div>
+            <button type="button" class="btn-primary" id="btnMuatApel" style="margin-bottom:16px;">Tampilkan Ceklis</button>
+
+            <div class="table-wrap">
+              <table class="data-table" id="tableApel">
+                <thead><tr><th>Nama</th><th>Hadir Pagi</th><th>Hadir Setelah Istirahat</th><th>Status Akhir</th></tr></thead>
+                <tbody><tr><td colspan="4" class="empty-state">Memuat...</td></tr></tbody>
+              </table>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+              <button type="button" class="btn-primary" id="btnSimpanPagi">Simpan Ceklis Pagi</button>
+              <button type="button" class="btn-primary" id="btnSimpanIstirahat">Simpan Ceklis Setelah Istirahat</button>
+            </div>
+            <div class="form-msg" id="msgApel"></div>
+          </div>
+        </div>
+      </div>
+
       <div class="view" id="view-cuti">
         <div class="feature-panel">
           <h3>Ajukan Cuti</h3>
@@ -675,7 +711,7 @@ syncSidebarBackdrop();
 
 const judulView = {
   beranda: 'Beranda', absensi: 'Absensi Siswa', nilai: 'Nilai Siswa',
-  jadwal: 'Jadwal Mengajar', siswaAsuh: 'Siswa Asuh', rekapKehadiran: 'Rekap Kehadiran', jurnal: 'Jurnal Mengajar', bankMateri: 'Bank Materi', presensiDiri: 'Presensi Diri', cuti: 'Ajukan Cuti', pengumuman: 'Pengumuman'
+  jadwal: 'Jadwal Mengajar', siswaAsuh: 'Siswa Asuh', rekapKehadiran: 'Rekap Kehadiran', absensiApel: 'Absensi Apel', jurnal: 'Jurnal Mengajar', bankMateri: 'Bank Materi', presensiDiri: 'Presensi Diri', cuti: 'Ajukan Cuti', pengumuman: 'Pengumuman'
 };
 const dataDimuat = {};
 
@@ -709,6 +745,7 @@ document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
       if (target === 'jadwal') muatJadwal();
       if (target === 'siswaAsuh') muatSiswaAsuh();
       if (target === 'rekapKehadiran') muatRekapKehadiranKelas();
+      if (target === 'absensiApel') muatAbsensiApel();
       if (target === 'jurnal') muatJurnal();
       if (target === 'bankMateri') muatMateri();
       if (target === 'presensiDiri') muatPresensiDiri();
@@ -1334,6 +1371,101 @@ async function muatPengumumanGuru() {
     wrap.innerHTML = '<div class="dropdown-empty">Gagal memuat pengumuman</div>';
   }
 }
+
+/* ===== ABSENSI APEL (ceklis kehadiran harian, khusus Wali Kelas) ===== */
+let apelKelasSaya = '';
+let apelDataSaatIni = [];
+
+function tanggalHariIni() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+async function muatAbsensiApel() {
+  const hasilKelas = await jsonpCall('apel_kelasWali', { nip: SESI.refID });
+  apelKelasSaya = (hasilKelas && hasilKelas.kelasWali) || '';
+
+  if (!apelKelasSaya) {
+    document.getElementById('apelBelumWaliKelas').style.display = 'block';
+    document.getElementById('apelKontenWrap').style.display = 'none';
+    return;
+  }
+  document.getElementById('apelBelumWaliKelas').style.display = 'none';
+  document.getElementById('apelKontenWrap').style.display = 'block';
+  document.getElementById('apelKelasLabel').value = apelKelasSaya;
+  if (!document.getElementById('apelTanggal').value) {
+    document.getElementById('apelTanggal').value = tanggalHariIni();
+  }
+  renderTabelApel();
+}
+
+async function renderTabelApel() {
+  const tbody = document.querySelector('#tableApel tbody');
+  tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Memuat...</td></tr>';
+  const tanggal = document.getElementById('apelTanggal').value || tanggalHariIni();
+  try {
+    const hasil = await jsonpCall('apel_ceklisHariIni', { kelas: apelKelasSaya, tanggal });
+    apelDataSaatIni = (hasil && hasil.data) || [];
+    if (!apelDataSaatIni.length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Belum ada siswa di kelas ini.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = apelDataSaatIni.map(s => {
+      const izinAktif = s.sumber === 'PengajuanIzin';
+      const sudahAlpa = s.statusAkhir === 'Alpa';
+      const checkedPagi = s.statusPagi === 'Hadir';
+      const checkedIstirahat = s.statusIstirahat === 'Hadir';
+      const bisaCekIstirahat = checkedPagi && !izinAktif;
+      let badge = s.statusAkhir && s.statusAkhir !== '-' ? s.statusAkhir : '-';
+      return '<tr data-nisn="' + s.nisn + '">' +
+        '<td>' + esc(s.nama) + (s.keterangan ? '<br><span style="font-size:11px;color:var(--text-muted);">' + esc(s.keterangan) + '</span>' : '') + '</td>' +
+        '<td style="text-align:center;"><input type="checkbox" class="chkPagi" ' + (checkedPagi ? 'checked' : '') + ' ' + (izinAktif ? 'disabled' : '') + '></td>' +
+        '<td style="text-align:center;"><input type="checkbox" class="chkIstirahat" ' + (checkedIstirahat ? 'checked' : '') + ' ' + (bisaCekIstirahat ? '' : 'disabled') + '></td>' +
+        '<td>' + esc(badge) + '</td>' +
+        '</tr>';
+    }).join('');
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Gagal memuat data.</td></tr>';
+  }
+}
+
+document.getElementById('btnMuatApel').addEventListener('click', renderTabelApel);
+
+document.getElementById('btnSimpanPagi').addEventListener('click', async function() {
+  const tanggal = document.getElementById('apelTanggal').value || tanggalHariIni();
+  const hadirNISN = [];
+  document.querySelectorAll('#tableApel tbody tr').forEach(tr => {
+    const chk = tr.querySelector('.chkPagi');
+    if (chk && !chk.disabled && chk.checked) hadirNISN.push(tr.dataset.nisn);
+  });
+  const msg = document.getElementById('msgApel');
+  msg.textContent = 'Menyimpan...';
+  try {
+    const hasil = await jsonpCall('apel_simpanPagi', { kelas: apelKelasSaya, tanggal, hadirNISN: JSON.stringify(hadirNISN), diinputOleh: SESI.namaLengkap });
+    msg.textContent = hasil && hasil.success ? 'Ceklis Apel Pagi tersimpan.' : (hasil.error || 'Gagal menyimpan.');
+    renderTabelApel();
+  } catch (err) {
+    msg.textContent = 'Gagal terhubung ke server.';
+  }
+});
+
+document.getElementById('btnSimpanIstirahat').addEventListener('click', async function() {
+  const tanggal = document.getElementById('apelTanggal').value || tanggalHariIni();
+  const hadirNISN = [];
+  document.querySelectorAll('#tableApel tbody tr').forEach(tr => {
+    const chk = tr.querySelector('.chkIstirahat');
+    if (chk && !chk.disabled && chk.checked) hadirNISN.push(tr.dataset.nisn);
+  });
+  const msg = document.getElementById('msgApel');
+  msg.textContent = 'Menyimpan...';
+  try {
+    const hasil = await jsonpCall('apel_simpanIstirahat', { kelas: apelKelasSaya, tanggal, hadirNISN: JSON.stringify(hadirNISN), diinputOleh: SESI.namaLengkap });
+    msg.textContent = hasil && hasil.success ? 'Ceklis setelah istirahat tersimpan.' : (hasil.error || 'Gagal menyimpan.');
+    renderTabelApel();
+  } catch (err) {
+    msg.textContent = 'Gagal terhubung ke server.';
+  }
+});
 </script>
 </body>
 </html>
