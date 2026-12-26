@@ -247,6 +247,36 @@
   .nav-item svg{ transition:transform .25s ease; }
   .nav-item:hover svg{ transform:scale(1.18) rotate(-4deg); }
   .nav-item.active svg{ transform:scale(1.08); }
+
+  /* ===== Tampilan proporsional di semua ukuran layar: HP, tablet/Chromebook, laptop/PC, komputer ===== */
+  html{ -webkit-text-size-adjust:100%; }
+  @media (min-width:1600px){
+    .page-wrap{ max-width:1500px; }
+  }
+  @media (min-width:901px) and (max-width:1199px){
+    .stat-grid{ grid-template-columns:repeat(2,1fr); }
+  }
+  @media (max-width:900px){
+    .page-wrap{ padding:10px; }
+    main{ padding:16px; }
+  }
+  @media (max-width:640px){
+    .data-table{ display:block; overflow-x:auto; -webkit-overflow-scrolling:touch; white-space:nowrap; }
+    .feature-panel, .panel{ padding:14px; }
+    .feature-panel h3, .panel h3{ font-size:14px; }
+    .page-header{ flex-wrap:wrap; gap:10px; }
+    .stat-card{ padding:14px; }
+  }
+  @media (max-width:480px){
+    .stat-grid{ grid-template-columns:1fr; }
+    .bottom-grid{ grid-template-columns:1fr; }
+    .topbar h1{ font-size:18px; }
+    #topbarSapaan{ font-size:15px !important; }
+    .cal-grid .day{ width:24px; height:24px; line-height:24px; font-size:11px; }
+    .brand-title{ font-size:13px; }
+    .page-wrap{ padding:6px; }
+    main{ padding:12px; }
+  }
 </style>
 </head>
 <body>
