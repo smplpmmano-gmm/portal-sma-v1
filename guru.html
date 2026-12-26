@@ -561,16 +561,15 @@
 
       <div class="view" id="view-absensiApel">
         <div class="feature-panel">
-          <h3>Absensi Apel (Wali Kelas)</h3>
+          <h3>Absensi Apel (Guru Piket)</h3>
           <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:16px;">
-            Ceklis kehadiran harian 2 tahap: <strong>Apel Pagi</strong> (sebelum jam pertama) dan <strong>ceklis setelah istirahat</strong> (final).
+            Diisi oleh Guru Piket hari ini. Ceklis kehadiran harian 2 tahap: <strong>Apel Pagi</strong> (sebelum jam pertama) dan <strong>ceklis setelah istirahat</strong> (final).
             Siswa yang dicentang pagi tapi tidak dicentang lagi setelah istirahat otomatis dianggap <strong>Bolos</strong>.
             Siswa yang sudah mengajukan Izin/Sakit (dan disetujui lewat menu Pengajuan Izin) otomatis muncul berstatus Izin/Sakit, tidak perlu dicentang.
           </p>
-          <div id="apelBelumWaliKelas" class="empty-state" style="display:none;">Bapak bukan Wali Kelas untuk kelas manapun saat ini. Hubungi Admin/TU untuk didaftarkan sebagai Wali Kelas di Data Guru.</div>
-          <div id="apelKontenWrap" style="display:none;">
+          <div id="apelKontenWrap">
             <div class="form-grid">
-              <div class="form-group"><label>Kelas (Wali Kelas Anda)</label><input type="text" id="apelKelasLabel" disabled></div>
+              <div class="form-group"><label>Kelas</label><select id="apelKelasLabel"><option value="">-- Pilih Kelas --</option></select></div>
               <div class="form-group"><label>Tanggal</label><input type="date" id="apelTanggal"></div>
             </div>
             <button type="button" class="btn-primary" id="btnMuatApel" style="margin-bottom:16px;">Tampilkan Ceklis</button>
@@ -1372,9 +1371,9 @@ async function muatPengumumanGuru() {
   }
 }
 
-/* ===== ABSENSI APEL (ceklis kehadiran harian, khusus Wali Kelas) ===== */
-let apelKelasSaya = '';
+/* ===== ABSENSI APEL (ceklis kehadiran harian, oleh Guru Piket) ===== */
 let apelDataSaatIni = [];
+let apelDaftarKelasDimuat = false;
 
 function tanggalHariIni() {
   const d = new Date();
@@ -1382,29 +1381,39 @@ function tanggalHariIni() {
 }
 
 async function muatAbsensiApel() {
-  const hasilKelas = await jsonpCall('apel_kelasWali', { nip: SESI.refID });
-  apelKelasSaya = (hasilKelas && hasilKelas.kelasWali) || '';
-
-  if (!apelKelasSaya) {
-    document.getElementById('apelBelumWaliKelas').style.display = 'block';
-    document.getElementById('apelKontenWrap').style.display = 'none';
-    return;
-  }
-  document.getElementById('apelBelumWaliKelas').style.display = 'none';
-  document.getElementById('apelKontenWrap').style.display = 'block';
-  document.getElementById('apelKelasLabel').value = apelKelasSaya;
   if (!document.getElementById('apelTanggal').value) {
     document.getElementById('apelTanggal').value = tanggalHariIni();
   }
-  renderTabelApel();
+  if (!apelDaftarKelasDimuat) {
+    apelDaftarKelasDimuat = true;
+    try {
+      const hasilKelas = await jsonpCall('apel_daftarKelas', {});
+      const daftar = (hasilKelas && hasilKelas.data) || [];
+      const sel = document.getElementById('apelKelasLabel');
+      daftar.forEach(k => {
+        const opt = document.createElement('option');
+        opt.value = k; opt.textContent = k;
+        sel.appendChild(opt);
+      });
+    } catch (err) { /* abaikan, tetap bisa dicoba manual */ }
+  }
+}
+
+function apelKelasTerpilih() {
+  return document.getElementById('apelKelasLabel').value;
 }
 
 async function renderTabelApel() {
+  const kelas = apelKelasTerpilih();
   const tbody = document.querySelector('#tableApel tbody');
+  if (!kelas) {
+    tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Pilih kelas terlebih dahulu.</td></tr>';
+    return;
+  }
   tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Memuat...</td></tr>';
   const tanggal = document.getElementById('apelTanggal').value || tanggalHariIni();
   try {
-    const hasil = await jsonpCall('apel_ceklisHariIni', { kelas: apelKelasSaya, tanggal });
+    const hasil = await jsonpCall('apel_ceklisHariIni', { kelas: kelas, tanggal });
     apelDataSaatIni = (hasil && hasil.data) || [];
     if (!apelDataSaatIni.length) {
       tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Belum ada siswa di kelas ini.</td></tr>';
@@ -1430,6 +1439,7 @@ async function renderTabelApel() {
 }
 
 document.getElementById('btnMuatApel').addEventListener('click', renderTabelApel);
+document.getElementById('apelKelasLabel').addEventListener('change', renderTabelApel);
 
 document.getElementById('btnSimpanPagi').addEventListener('click', async function() {
   const tanggal = document.getElementById('apelTanggal').value || tanggalHariIni();
@@ -1441,7 +1451,7 @@ document.getElementById('btnSimpanPagi').addEventListener('click', async functio
   const msg = document.getElementById('msgApel');
   msg.textContent = 'Menyimpan...';
   try {
-    const hasil = await jsonpCall('apel_simpanPagi', { kelas: apelKelasSaya, tanggal, hadirNISN: JSON.stringify(hadirNISN), diinputOleh: SESI.namaLengkap });
+    const hasil = await jsonpCall('apel_simpanPagi', { kelas: apelKelasTerpilih(), tanggal, hadirNISN: JSON.stringify(hadirNISN), diinputOleh: SESI.namaLengkap });
     msg.textContent = hasil && hasil.success ? 'Ceklis Apel Pagi tersimpan.' : (hasil.error || 'Gagal menyimpan.');
     renderTabelApel();
   } catch (err) {
@@ -1459,7 +1469,7 @@ document.getElementById('btnSimpanIstirahat').addEventListener('click', async fu
   const msg = document.getElementById('msgApel');
   msg.textContent = 'Menyimpan...';
   try {
-    const hasil = await jsonpCall('apel_simpanIstirahat', { kelas: apelKelasSaya, tanggal, hadirNISN: JSON.stringify(hadirNISN), diinputOleh: SESI.namaLengkap });
+    const hasil = await jsonpCall('apel_simpanIstirahat', { kelas: apelKelasTerpilih(), tanggal, hadirNISN: JSON.stringify(hadirNISN), diinputOleh: SESI.namaLengkap });
     msg.textContent = hasil && hasil.success ? 'Ceklis setelah istirahat tersimpan.' : (hasil.error || 'Gagal menyimpan.');
     renderTabelApel();
   } catch (err) {
