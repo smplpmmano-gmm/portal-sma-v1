@@ -796,7 +796,8 @@
             <option value="MUTASI_TERIMA">Surat Keterangan Mutasi Terima</option>
             <option value="LAINNYA">Surat Keterangan Lainnya</option>
             <option value="SU">Surat Undangan (SU)</option>
-            <option value="PANGGILAN_ORTU">Surat Panggilan Orang Tua</option>            
+            <option value="PANGGILAN_ORTU">Surat Panggilan Orang Tua</option>
+            <option value="SE">Surat Edaran</option>
           </select>
         </div>
 
@@ -980,6 +981,40 @@
                 <input type="text" id="soPoWaktu" placeholder="cth. 09.00 WIT-Selesai" style="width:100%; padding:8px; margin-top:4px; border:1px solid var(--border); border-radius:8px;"></div>
               <div style="grid-column:1 / -1;"><label style="font-size:12.5px; font-weight:600; color:var(--navy);">Agenda</label>
                 <input type="text" id="soPoAgenda" placeholder="cth. Pembinaan dan Klarifikasi Pelanggaran Tata Tertib Siswa" style="width:100%; padding:8px; margin-top:4px; border:1px solid var(--border); border-radius:8px;"></div>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:18px;">
+              <button onclick="soBuatSurat()" style="background:var(--mustard); color:var(--navy); border:none; padding:10px 20px; border-radius:10px; font-weight:600; cursor:pointer;">Buat & Unduh Surat</button>
+            </div>
+            <div id="soMsg" style="margin-top:10px; font-size:12.5px;"></div>
+          </div>
+        </div>
+
+        <!-- FORM: SE -->
+        <div id="soForm-SE" class="so-form" style="display:none;">
+          <div class="panel" style="margin-bottom:20px;">
+            <h3>Isi Data Surat</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+              <div><label style="font-size:12.5px; font-weight:600; color:var(--navy);">Nomor Surat</label>
+                <input type="text" id="soSeNomor" style="width:100%; padding:8px; margin-top:4px; border:1px solid var(--border); border-radius:8px;"></div>
+              <div><label style="font-size:12.5px; font-weight:600; color:var(--navy);">Tanggal Surat</label>
+                <input type="date" id="soSeTanggalSurat" style="width:100%; padding:8px; margin-top:4px; border:1px solid var(--border); border-radius:8px;"></div>
+              <div style="grid-column:1 / -1;"><label style="font-size:12.5px; font-weight:600; color:var(--navy);">Perihal/Judul (setelah "Edaran tentang")</label>
+                <input type="text" id="soSePerihal" placeholder="cth. Pelaksanaan Penilaian Akhir Semester" style="width:100%; padding:8px; margin-top:4px; border:1px solid var(--border); border-radius:8px;"></div>
+              <div><label style="font-size:12.5px; font-weight:600; color:var(--navy);">Tujuan</label>
+                <select id="soSeTujuan" style="width:100%; padding:8px; margin-top:4px; border:1px solid var(--border); border-radius:8px;">
+                  <option value="Seluruh Guru dan Staf SMA Negeri 30 Halmahera Selatan">Seluruh Guru dan Staf</option>
+                  <option value="Seluruh Wali Murid/Orang Tua Siswa SMA Negeri 30 Halmahera Selatan">Wali Murid/Orang Tua Siswa</option>
+                  <option value="Seluruh Siswa SMA Negeri 30 Halmahera Selatan">Seluruh Siswa</option>
+                  <option value="LAINNYA">Lainnya (isi manual)</option>
+                </select></div>
+              <div><label style="font-size:12.5px; font-weight:600; color:var(--navy);">Tujuan Manual (isi jika pilih "Lainnya")</label>
+                <input type="text" id="soSeTujuanManual" style="width:100%; padding:8px; margin-top:4px; border:1px solid var(--border); border-radius:8px;"></div>
+              <div style="grid-column:1 / -1;"><label style="font-size:12.5px; font-weight:600; color:var(--navy);">Isi Pembuka</label>
+                <textarea id="soSeIsiPembuka" rows="2" placeholder="cth. Sehubungan dengan akan dilaksanakannya Penilaian Akhir Semester Ganjil Tahun Pelajaran 2026/2027, bersama ini kami sampaikan hal-hal sebagai berikut:" style="width:100%; padding:8px; margin-top:4px; border:1px solid var(--border); border-radius:8px;"></textarea></div>
+              <div style="grid-column:1 / -1;"><label style="font-size:12.5px; font-weight:600; color:var(--navy);">Poin-poin Edaran (satu baris = satu poin)</label>
+                <textarea id="soSePoin" rows="5" placeholder="cth.&#10;Penilaian Akhir Semester dilaksanakan tanggal 1-10 Desember 2026&#10;Siswa wajib hadir tepat waktu sesuai jadwal&#10;Siswa yang berhalangan hadir wajib melampirkan surat keterangan" style="width:100%; padding:8px; margin-top:4px; border:1px solid var(--border); border-radius:8px;"></textarea></div>
+              <div style="grid-column:1 / -1;"><label style="font-size:12.5px; font-weight:600; color:var(--navy);">Penutup</label>
+                <textarea id="soSePenutup" rows="2" style="width:100%; padding:8px; margin-top:4px; border:1px solid var(--border); border-radius:8px;">Demikian edaran ini disampaikan untuk diketahui dan dilaksanakan sebagaimana mestinya. Atas perhatian dan kerja samanya, kami ucapkan terima kasih.</textarea></div>
             </div>
             <div style="display:flex; gap:10px; margin-top:18px;">
               <button onclick="soBuatSurat()" style="background:var(--mustard); color:var(--navy); border:none; padding:10px 20px; border-radius:10px; font-weight:600; cursor:pointer;">Buat & Unduh Surat</button>
@@ -2864,6 +2899,9 @@ function soGantiJenisSurat() {
   if (jenis === 'PANGGILAN_ORTU' && !document.getElementById('soPoTanggalSurat').value) {
     document.getElementById('soPoTanggalSurat').value = new Date().toISOString().split('T')[0];
   }
+  if (jenis === 'SE' && !document.getElementById('soSeTanggalSurat').value) {
+    document.getElementById('soSeTanggalSurat').value = new Date().toISOString().split('T')[0];
+  }
   soUpdatePreviewLive();
 }
 
@@ -2875,6 +2913,7 @@ function soAmbilNomorOtomatis(jenis) {
     if (jenis === 'LAINNYA') document.getElementById('soLnNomor').value = res.nomor;
     if (jenis === 'SU') document.getElementById('soSuNomor').value = res.nomor;
     if (jenis === 'PANGGILAN_ORTU') document.getElementById('soPoNomor').value = res.nomor;
+    if (jenis === 'SE') document.getElementById('soSeNomor').value = res.nomor;
     soUpdatePreviewLive();
   });
 }
@@ -3316,6 +3355,68 @@ function soRenderPreviewPanggilanOrtu(p) {
   return '<html><head><meta charset="utf-8"></head><body style="font-family:Arial, sans-serif; font-size:12pt; color:#000; margin:0; padding:20mm; box-sizing:border-box;">' + body + '</body></html>';
 }
 
+function soAmbilDataSE() {
+  return {
+    nomorSurat: document.getElementById('soSeNomor').value,
+    tanggalSurat: document.getElementById('soSeTanggalSurat').value,
+    perihal: document.getElementById('soSePerihal').value,
+    tujuan: document.getElementById('soSeTujuan').value === 'LAINNYA'
+      ? document.getElementById('soSeTujuanManual').value
+      : document.getElementById('soSeTujuan').value,
+    isiPembuka: document.getElementById('soSeIsiPembuka').value,
+    poin: document.getElementById('soSePoin').value,
+    penutup: document.getElementById('soSePenutup').value,
+    dibuatOleh: sesiAktif.namaLengkap
+  };
+}
+
+function soRenderPreviewSE(p) {
+  var LOGO_PEMPROV = 'https://raw.githubusercontent.com/smplpmmano-gmm/portal-sma-v1/main/logo-pemprov-malut.png';
+  var LOGO_SEKOLAH = 'https://raw.githubusercontent.com/smplpmmano-gmm/portal-sma-v1/main/logo-sekolah-badge.png';
+  var KEPSEK_NAMA = 'Drs. La Besa La Taher';
+  var KEPSEK_NIP = '19680827 199601 1 001';
+  var tglSurat = soFormatTanggalIndoJS(p.tanggalSurat);
+
+  var kop = '' +
+    '<table style="width:170mm; border:none; border-collapse:collapse; margin:0 0 5mm 0;"><tr>' +
+      '<td style="width:20mm; border:none; vertical-align:middle; text-align:left;"><img src="' + LOGO_PEMPROV + '" style="width:18mm;"></td>' +
+      '<td style="width:130mm; border:none; text-align:center; vertical-align:middle; font-family:Arial, sans-serif;">' +
+        '<p style="font-size:14pt; font-weight:bold; margin:0; line-height:1;">PEMERINTAH PROVINSI MALUKU UTARA</p>' +
+        '<p style="font-size:14pt; font-weight:bold; margin:0; line-height:1;">DINAS PENDIDIKAN DAN KEBUDAYAAN</p>' +
+        '<p style="font-size:14pt; font-weight:bold; margin:0; line-height:1;">SMA NEGERI 30 HALMAHERA SELATAN</p>' +
+        '<p style="font-size:9pt; font-weight:bold; margin:1mm 0 0 0; line-height:1;">Jln. Tuanane Desa Mano Kec. Obi Selatan Kode Pos 97792</p>' +
+      '</td>' +
+      '<td style="width:20mm; border:none; vertical-align:middle; text-align:right;"><img src="' + LOGO_SEKOLAH + '" style="width:18mm;"></td>' +
+    '</tr><tr><td colspan="3" style="border:none; border-top:4pt solid #000; padding-top:1mm;"></td></tr></table>';
+
+  var daftarPoin = (p.poin || '').split('\n').map(function(s) { return s.trim(); }).filter(function(s) { return s.length > 0; });
+  var poinHtml = daftarPoin.length
+    ? '<ol style="margin:0 0 3mm 0; padding-left:5mm; text-align:justify;">' + daftarPoin.map(function(s) { return '<li style="margin-bottom:1.5mm;">' + s + '</li>'; }).join('') + '</ol>'
+    : '';
+
+  var body = '' + kop +
+    '<p style="margin:0;"><b>Nomor</b> &nbsp;&nbsp;&nbsp;: ' + (p.nomorSurat || '...') + '</p>' +
+    '<p style="margin:0;"><b>Lampiran</b> : -</p>' +
+    '<p style="margin:0 0 5mm 0;"><b>Perihal</b> &nbsp;&nbsp;: Edaran tentang ' + (p.perihal || '') + '</p>' +
+    '<p style="margin:0 0 1mm 0;">Kepada Yth.</p>' +
+    '<p style="margin:0 0 5mm 0;">' + (p.tujuan || '') + '</p>' +
+    '<p style="margin:0 0 3mm 0;"><b>Assalamu\'alaikum warahmatullahi wabarakatuh.</b></p>' +
+    '<p style="text-align:justify; margin:0 0 3mm;">' + (p.isiPembuka || '') + '</p>' +
+    poinHtml +
+    '<p style="text-align:justify; margin:0 0 8mm;">' + (p.penutup || '') + '</p>' +
+    '<table style="width:170mm; border:none; border-collapse:collapse;"><tr>' +
+      '<td style="width:105mm; border:none;">&nbsp;</td>' +
+      '<td style="width:65mm; border:none; vertical-align:top;">' +
+        'Mano, ' + tglSurat + '<br>' +
+        'Kepala Sekolah<br><br><br><br>' +
+        '<span style="font-weight:bold; text-decoration:underline;">' + KEPSEK_NAMA + '</span><br>' +
+        'NIP. ' + KEPSEK_NIP.replace(/ /g, '') +
+      '</td>' +
+    '</tr></table>';
+
+  return '<html><head><meta charset="utf-8"></head><body style="font-family:Arial, sans-serif; font-size:12pt; color:#000; margin:0; padding:20mm; box-sizing:border-box;">' + body + '</body></html>';
+}
+
 function soUpdatePreviewLive() {
   var jenis = document.getElementById('soJenisSurat').value;
   var html = '';
@@ -3325,6 +3426,7 @@ function soUpdatePreviewLive() {
   if (jenis === 'LAINNYA') html = soRenderPreviewLainnya(soAmbilDataLainnya());
   if (jenis === 'SU') html = soRenderPreviewSU(soAmbilDataSU());
   if (jenis === 'PANGGILAN_ORTU') html = soRenderPreviewPanggilanOrtu(soAmbilDataPanggilanOrtu());
+  if (jenis === 'SE') html = soRenderPreviewSE(soAmbilDataSE());
   document.getElementById('soPreviewFrame').srcdoc = html;
 }
 
@@ -3337,7 +3439,10 @@ function soBuatSurat() {
   if (jenis === 'LAINNYA') data = soAmbilDataLainnya();
   if (jenis === 'SU') data = soAmbilDataSU();
   if (jenis === 'PANGGILAN_ORTU') data = soAmbilDataPanggilanOrtu();
-  if (!data.namaSiswa) { alert('Isi data surat dulu, minimal Nama Siswa'); return; }
+  if (jenis === 'SE') data = soAmbilDataSE();
+  var jenisTanpaNamaSiswa = ['SU', 'SE'];
+  if (jenisTanpaNamaSiswa.indexOf(jenis) === -1 && !data.namaSiswa) { alert('Isi data surat dulu, minimal Nama Siswa'); return; }
+  if (jenis === 'SE' && !data.perihal) { alert('Isi Perihal/Judul edaran dulu.'); return; }
   document.getElementById('soMsg').textContent = 'Sedang membuat dokumen...';
   jsonpCall('surat_generate_' + jenis.toLowerCase(), data).then(function(res) {
     if (!res.success) { document.getElementById('soMsg').textContent = res.error || 'Gagal membuat surat'; return; }
@@ -3396,7 +3501,7 @@ soAktifkanAutocomplete('soLnNama', 'soLnNamaList', { ttl: 'soLnTtl' });
 soAktifkanAutocomplete('soSuNamaSiswa', 'soSuNamaSiswaList', {});
 soAktifkanAutocomplete('soPoNamaSiswa', 'soPoNamaSiswaList', { kelas: 'soPoKelas' });
 
-document.querySelectorAll('#soForm-SKS input, #soForm-SPS input, #soForm-MUTASI_TERIMA input, #soForm-LAINNYA input, #soForm-LAINNYA textarea, #soForm-SU input, #soForm-SU textarea, #soForm-PANGGILAN_ORTU input').forEach(function(el) {
+document.querySelectorAll('#soForm-SKS input, #soForm-SPS input, #soForm-MUTASI_TERIMA input, #soForm-LAINNYA input, #soForm-LAINNYA textarea, #soForm-SU input, #soForm-SU textarea, #soForm-PANGGILAN_ORTU input, #soForm-SE input, #soForm-SE select, #soForm-SE textarea').forEach(function(el) {
   el.addEventListener('input', soUpdatePreviewLive);
   el.addEventListener('change', soUpdatePreviewLive);
 });
