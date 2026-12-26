@@ -45,12 +45,14 @@
     @keyframes blink{ 0%,100%{opacity:1;} 50%{opacity:.3;} }
     .live-dot{ animation:blink 1.6s ease-in-out infinite; }
 
-    /* Matikan ikon bawaan browser (HP) di field password — TANPA mengubah posisinya, supaya tidak "lepas" ke pinggir layar */
+    /* Password disamarkan lewat CSS (bukan type="password" bawaan) supaya browser (Brave/Chrome HP)
+       tidak pernah memunculkan ikon reveal-password miliknya sendiri yang suka "lepas" ke pinggir layar */
     input[type=password]::-ms-reveal, input[type=password]::-ms-clear{ display:none; width:0; height:0; }
     input::-webkit-contacts-auto-fill-button, input::-webkit-credentials-auto-fill-button{
       display:none !important; visibility:hidden !important; pointer-events:none !important;
       width:0 !important; height:0 !important; margin:0 !important; opacity:0 !important;
     }
+    #passwordInput.pw-masked{ -webkit-text-security:disc; }
     #eyeToggleBtn{
       flex-shrink:0; min-width:32px; min-height:32px; display:flex; align-items:center; justify-content:center;
       -webkit-tap-highlight-color:transparent; background:#f3f4f6; border-radius:8px; position:relative; z-index:2;
@@ -134,7 +136,7 @@
         </div>
         <div class="field flex items-center gap-3 border border-gray-200 rounded-xl px-4 py-3">
           <i class="fa-solid fa-lock text-gray-400"></i>
-          <input type="password" id="passwordInput" placeholder="Password" autocomplete="current-password" class="flex-1 outline-none text-sm bg-transparent">
+          <input type="password" id="passwordInput" placeholder="Password" autocomplete="current-password" class="flex-1 outline-none text-sm bg-transparent" data-mask-mode="native">
           <button type="button" id="eyeToggleBtn" onclick="togglePassword()" class="text-gray-400 hover:text-gray-600">
             <i class="fa-regular fa-eye text-sm" id="eyeIcon"></i>
           </button>
@@ -176,9 +178,36 @@
 
 <!-- Script Toggle Password -->
 <script>
+  // Kalau browser mendukung -webkit-text-security, pakai itu (input jadi type=text + disamarkan via CSS)
+  // supaya browser TIDAK PERNAH menganggapnya field password asli (jadi tidak akan muncul ikon reveal-password
+  // bawaan Brave/Chrome yang suka lepas ke pinggir layar). Browser yang tidak mendukung (mis. Firefox) tetap
+  // pakai type="password" bawaan seperti biasa — di situ bug ini memang tidak pernah terjadi.
+  (function initMaskPassword() {
+    const uji = document.createElement('input');
+    const dukung = ('webkitTextSecurity' in uji.style);
+    const passwordInput = document.getElementById('passwordInput');
+    if (dukung) {
+      passwordInput.type = 'text';
+      passwordInput.classList.add('pw-masked');
+      passwordInput.dataset.maskMode = 'css';
+    }
+  })();
+
   function togglePassword() {
     const passwordInput = document.getElementById('passwordInput');
     const eyeIcon = document.getElementById('eyeIcon');
+    if (passwordInput.dataset.maskMode === 'css') {
+      const sedangDisamarkan = passwordInput.classList.contains('pw-masked');
+      passwordInput.classList.toggle('pw-masked');
+      if (sedangDisamarkan) {
+        eyeIcon.classList.remove('fa-eye');
+        eyeIcon.classList.add('fa-eye-slash');
+      } else {
+        eyeIcon.classList.remove('fa-eye-slash');
+        eyeIcon.classList.add('fa-eye');
+      }
+      return;
+    }
     if (passwordInput.type === 'password') {
       passwordInput.type = 'text';
       eyeIcon.classList.remove('fa-eye');
