@@ -201,6 +201,18 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           <span>Absensi Anak</span>
         </a>
+        <a class="nav-item" data-view="jadwal" href="#">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>Jadwal Pelajaran Anak</span>
+        </a>
+        <a class="nav-item" data-view="poin" href="#">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.6 6.3L21 9l-5 4.5L17.4 21 12 17.3 6.6 21 8 13.5 3 9l6.4-.7Z"/></svg>
+          <span>Poin Anak</span>
+        </a>
+        <a class="nav-item" data-view="izin" href="#">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>
+          <span>Pengajuan Izin/Sakit</span>
+        </a>
         <a class="nav-item" data-view="pengumuman" href="#">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           <span>Pengumuman</span>
@@ -337,6 +349,43 @@
         </div>
       </div>
 
+      <!-- VIEW: JADWAL PELAJARAN ANAK -->
+      <div class="menu-view" id="view-jadwal">
+        <div class="panel">
+          <h3>Jadwal Pelajaran Anak</h3>
+          <div id="tabelJadwalWrap"><div class="dp-empty">Memuat...</div></div>
+        </div>
+      </div>
+
+      <!-- VIEW: POIN ANAK -->
+      <div class="menu-view" id="view-poin">
+        <div class="panel">
+          <h3>Poin Pelanggaran/Reward Anak</h3>
+          <div style="margin-bottom:14px;"><span class="mini-stat" style="display:inline-block;"><div class="num" id="poinTotal">-</div><div class="lbl">Total Poin</div></span></div>
+          <div id="poinWrap"><div class="dp-empty">Memuat...</div></div>
+        </div>
+      </div>
+
+      <!-- VIEW: PENGAJUAN IZIN/SAKIT -->
+      <div class="menu-view" id="view-izin">
+        <div class="panel">
+          <h3>Ajukan Izin/Sakit untuk Anak</h3>
+          <form id="formIzin" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
+            <select id="izinJenis" required style="padding:10px; border-radius:10px; border:1px solid var(--border);">
+              <option value="">Jenis</option>
+              <option value="Izin">Izin</option>
+              <option value="Sakit">Sakit</option>
+            </select>
+            <input type="date" id="izinMulai" required style="padding:10px; border-radius:10px; border:1px solid var(--border);">
+            <input type="date" id="izinSelesai" required style="padding:10px; border-radius:10px; border:1px solid var(--border);">
+            <input type="text" id="izinKeterangan" placeholder="Keterangan (opsional)" style="flex:1; min-width:180px; padding:10px; border-radius:10px; border:1px solid var(--border);">
+            <button type="submit" style="background:var(--mustard); color:var(--navy); border:none; padding:10px 20px; border-radius:10px; font-weight:700; cursor:pointer;">Ajukan</button>
+          </form>
+          <h4 style="margin-bottom:10px;">Riwayat Pengajuan</h4>
+          <div id="izinWrap"><div class="dp-empty">Memuat...</div></div>
+        </div>
+      </div>
+
       <!-- VIEW: PENGUMUMAN -->
       <div class="menu-view" id="view-pengumuman">
         <div class="panel">
@@ -455,6 +504,9 @@ const judulView = {
   beranda: 'Beranda',
   nilai: 'Nilai Anak',
   absensi: 'Absensi Anak',
+  jadwal: 'Jadwal Pelajaran Anak',
+  poin: 'Poin Anak',
+  izin: 'Pengajuan Izin/Sakit',
   pengumuman: 'Pengumuman'
 };
 document.querySelectorAll('.nav-item[data-view]').forEach(item => {
@@ -485,6 +537,9 @@ function pindahMenu(target) {
   if (target === 'pengumuman') renderDaftarPengumumanPenuh();
   if (target === 'nilai') muatNilaiAnak();
   if (target === 'absensi') muatAbsensiAnak();
+  if (target === 'jadwal') muatJadwalAnak();
+  if (target === 'poin') muatPoinAnak();
+  if (target === 'izin') muatIzinAnak();
 }
 
 /* ===== DATA ANAK (linked via OrtuSiswa, by username) ===== */
@@ -593,6 +648,108 @@ async function muatAbsensiAnak() {
     wrap.innerHTML = '<div class="dp-empty">Gagal memuat data presensi.</div>';
   }
 }
+
+/* ===== JADWAL PELAJARAN ANAK (read-only) ===== */
+async function muatJadwalAnak() {
+  const wrap = document.getElementById('tabelJadwalWrap');
+  if (!anakSaya) { wrap.innerHTML = '<div class="dp-empty">Data anak belum tersedia.</div>'; return; }
+  wrap.innerHTML = '<div class="dp-empty">Memuat...</div>';
+  try {
+    const [hasilJadwal, hasilGuru] = await Promise.all([
+      jsonpCall('siswa_jadwal', { kelas: anakSaya.Kelas }),
+      jsonpCall('guru_list', {}).catch(() => null)
+    ]);
+    const data = (hasilJadwal && hasilJadwal.data) || [];
+    if (!data.length) { wrap.innerHTML = '<div class="dp-empty">Jadwal kelas anak belum tersedia.</div>'; return; }
+    const petaGuru = {};
+    if (hasilGuru && hasilGuru.data) {
+      hasilGuru.data.forEach(g => { petaGuru[g.NIP] = g.Nama; });
+    }
+    const urutanHari = ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+    data.sort((a, b) => {
+      const ha = urutanHari.indexOf(a.Hari), hb = urutanHari.indexOf(b.Hari);
+      if (ha !== hb) return ha - hb;
+      return Number(a.JamKe) - Number(b.JamKe);
+    });
+    let html = '<table class="data-table"><thead><tr><th>Hari</th><th>Jam Ke</th><th>Mapel</th><th>Guru</th></tr></thead><tbody>';
+    data.forEach(j => {
+      const namaGuru = petaGuru[j.NIPGuru] || j.NIPGuru || '-';
+      html += '<tr><td>' + (j.Hari || '-') + '</td><td>' + (j.JamKe || '-') + '</td><td>' + (j.Mapel || '-') + '</td><td>' + namaGuru + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+  } catch (err) {
+    wrap.innerHTML = '<div class="dp-empty">Gagal memuat jadwal.</div>';
+  }
+}
+
+/* ===== POIN ANAK (read-only) ===== */
+async function muatPoinAnak() {
+  const wrap = document.getElementById('poinWrap');
+  if (!anakSaya) { wrap.innerHTML = '<div class="dp-empty">Data anak belum tersedia.</div>'; return; }
+  wrap.innerHTML = '<div class="dp-empty">Memuat...</div>';
+  try {
+    const hasil = await jsonpCall('poin_siswaByNISN', { nisn: anakSaya.NISN });
+    const data = (hasil && hasil.data) || [];
+    document.getElementById('poinTotal').textContent = hasil && hasil.total !== undefined ? hasil.total : '-';
+    if (!data.length) { wrap.innerHTML = '<div class="dp-empty">Belum ada catatan poin.</div>'; return; }
+    let html = '<table class="data-table"><thead><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th>Poin</th></tr></thead><tbody>';
+    data.forEach(p => {
+      html += '<tr><td>' + (p.Tanggal || '-') + '</td><td>' + (p.Jenis || '-') + '</td><td>' + (p.Keterangan || '-') + '</td><td>' + (p.Poin || 0) + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+  } catch (err) {
+    wrap.innerHTML = '<div class="dp-empty">Gagal memuat data poin.</div>';
+  }
+}
+
+/* ===== PENGAJUAN IZIN/SAKIT (diajukan oleh orang tua) ===== */
+async function muatIzinAnak() {
+  const wrap = document.getElementById('izinWrap');
+  if (!anakSaya) { wrap.innerHTML = '<div class="dp-empty">Data anak belum tersedia.</div>'; return; }
+  wrap.innerHTML = '<div class="dp-empty">Memuat...</div>';
+  try {
+    const hasil = await jsonpCall('pengajuanIzin_listSiswa', { nisn: anakSaya.NISN });
+    const data = (hasil && hasil.data) || [];
+    if (!data.length) { wrap.innerHTML = '<div class="dp-empty">Belum pernah mengajukan izin/sakit.</div>'; return; }
+    let html = '<table class="data-table"><thead><tr><th>Jenis</th><th>Mulai</th><th>Selesai</th><th>Keterangan</th><th>Status</th></tr></thead><tbody>';
+    data.forEach(p => {
+      html += '<tr><td>' + (p.Jenis || '-') + '</td><td>' + (p.TanggalMulai || '-') + '</td><td>' + (p.TanggalSelesai || '-') +
+        '</td><td>' + (p.Keterangan || '-') + '</td><td>' + (p.Status || '-') + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+  } catch (err) {
+    wrap.innerHTML = '<div class="dp-empty">Gagal memuat riwayat pengajuan.</div>';
+  }
+}
+
+document.getElementById('formIzin').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  if (!anakSaya) { alert('Data anak belum tersedia.'); return; }
+  const jenis = document.getElementById('izinJenis').value;
+  const mulai = document.getElementById('izinMulai').value;
+  const selesai = document.getElementById('izinSelesai').value;
+  const keteranganInput = document.getElementById('izinKeterangan').value;
+  const keterangan = '[Diajukan oleh Orang Tua] ' + (keteranganInput || '');
+  if (!jenis || !mulai || !selesai) { alert('Lengkapi jenis dan tanggal dulu.'); return; }
+  try {
+    const hasil = await jsonpCall('pengajuanIzin_simpan', {
+      nisn: anakSaya.NISN, namaSiswa: anakSaya.Nama, kelas: anakSaya.Kelas,
+      tanggalMulai: mulai, tanggalSelesai: selesai, jenis, keterangan
+    });
+    if (hasil && hasil.success) {
+      alert('Pengajuan berhasil dikirim.');
+      this.reset();
+      muatIzinAnak();
+    } else {
+      alert((hasil && hasil.message) || 'Gagal mengirim pengajuan.');
+    }
+  } catch (err) {
+    alert('Gagal terhubung ke server.');
+  }
+});
 
 /* ===== PENGUMUMAN ===== */
 async function muatPengumuman() {
