@@ -1293,7 +1293,7 @@ async function muatInfoPiket() {
   try {
     const hasil = await jsonpCall('piket_hariIni', {});
     const teks = (hasil && hasil.success)
-      ? '🪪 <strong>Guru Piket Hari ' + esc(hasil.hari) + ':</strong> ' + esc(hasil.guru1 || '-') + (hasil.guru2 ? ' & ' + esc(hasil.guru2) : '')
+      ? '🪪 <strong>Guru Piket Hari ' + esc(hasil.hari) + ':</strong> ' + ((hasil.guru && hasil.guru.length) ? hasil.guru.map(esc).join(' & ') : '-')
       : '';
     document.getElementById('infoPiketHariIni').innerHTML = teks;
     document.getElementById('infoPiketApel').innerHTML = teks;
