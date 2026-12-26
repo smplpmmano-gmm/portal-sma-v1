@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Portal SMA — Dashboard</title>
+<title>Portal SMA — Dashboard Orang Tua</title>
+<link rel="icon" type="image/png" href="logo.png">
 <style>
   :root{
     --navy:#1B2A4A;
@@ -27,14 +28,26 @@
     box-shadow:0 25px 50px -12px rgba(27,42,74,0.25);
     background:#fff;
     min-height:860px;
+    position:relative;
   }
 
   /* SIDEBAR */
-  .sidebar{ width:230px; flex-shrink:0; background:var(--navy); padding:28px 16px; display:flex; flex-direction:column; }
-  .brand{ display:flex; align-items:center; gap:10px; padding:0 8px; margin-bottom:32px; }
-  .brand-badge{ width:36px; height:36px; border-radius:12px; background:var(--mustard); color:var(--navy); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px; }
+  .sidebar{ width:230px; flex-shrink:0; background:var(--navy); padding:28px 16px; display:flex; flex-direction:column; transition:width .2s ease, padding .2s ease; overflow:hidden; }
+  .sidebar.collapsed{ width:76px; padding:28px 10px; }
+  .sidebar.collapsed .brand-title, .sidebar.collapsed .brand-sub, .sidebar.collapsed .role-tag,
+  .sidebar.collapsed .nav-item span, .sidebar.collapsed .user-card{ display:none; }
+  .sidebar.collapsed .nav-item{ justify-content:center; }
+  .sidebar.collapsed .brand{ justify-content:center; }
+
+  .brand{ display:flex; align-items:center; gap:10px; padding:0 8px; margin-bottom:20px; }
+  .brand-badge{ width:36px; height:36px; border-radius:12px; background:var(--mustard); color:var(--navy); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px; flex-shrink:0; overflow:hidden; }
+  .brand-badge img{ width:100%; height:100%; object-fit:cover; border-radius:12px; }
   .brand-title{ color:#fff; font-weight:700; font-size:15px; line-height:1.2; }
   .brand-sub{ color:var(--mustard); font-size:11px; }
+
+  .sidebar-toggle{ width:38px; height:38px; border-radius:10px; background:var(--mustard-soft); border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; color:var(--navy); }
+  .sidebar-toggle:hover{ background:var(--mustard); }
+
   .role-tag{
     display:inline-block; align-self:flex-start;
     background:rgba(240,169,58,0.15); color:var(--mustard);
@@ -47,35 +60,52 @@
     display:flex; align-items:center; gap:12px;
     padding:10px 12px; border-radius:12px;
     color:rgba(255,255,255,0.8); text-decoration:none;
-    transition:background .15s ease;
+    transition:background .15s ease; cursor:pointer;
   }
   .nav-item:hover{ background:rgba(255,255,255,0.08); }
   .nav-item.active{ background:var(--mustard); color:var(--navy); font-weight:600; }
   .nav-item svg{ flex-shrink:0; }
+  .nav-item.pulse{ animation:pulseClick .3s ease; }
+  @keyframes pulseClick{ 0%{transform:scale(1);} 50%{transform:scale(0.96);} 100%{transform:scale(1);} }
 
   .sidebar-footer{ margin-top:auto; padding:0 8px; }
   .user-card{ background:rgba(255,255,255,0.06); border-radius:12px; padding:12px; color:rgba(255,255,255,0.7); font-size:12px; }
   .user-card strong{ display:block; color:#fff; font-size:13px; margin-top:2px; }
 
+  /* MOBILE OVERLAY */
+  .sidebar-backdrop{ display:none; position:fixed; inset:0; background:rgba(27,42,74,0.5); z-index:40; }
+  .sidebar-backdrop.show{ display:block; }
+
   /* MAIN */
-  main{ flex:1; padding:32px; overflow-y:auto; }
-  .topbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; }
+  main{ flex:1; padding:32px; overflow-y:auto; min-width:0; }
+  .topbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; gap:12px; }
+  .topbar-left{ display:flex; align-items:center; gap:12px; }
   .topbar h1{ font-size:22px; color:var(--navy); }
   .topbar p{ font-size:13px; color:var(--text-muted); margin-top:2px; }
-  .topbar-actions{ display:flex; align-items:center; gap:12px; }
-  .icon-btn{ width:40px; height:40px; border-radius:50%; background:var(--mustard-soft); display:flex; align-items:center; justify-content:center; }
-  .avatar{ width:40px; height:40px; border-radius:50%; background:var(--navy); color:#fff; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; }
+  .topbar-actions{ display:flex; align-items:center; gap:12px; position:relative; }
+  .dropdown-wrap{ position:relative; }
+  .icon-btn{ width:40px; height:40px; border-radius:50%; background:var(--mustard-soft); display:flex; align-items:center; justify-content:center; cursor:pointer; border:none; position:relative; }
+  .badge-count{ position:absolute; top:-2px; right:-2px; background:#e74c3c; color:#fff; font-size:10px; font-weight:700; min-width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center; padding:0 3px; }
+  .avatar{ width:40px; height:40px; border-radius:50%; background:var(--navy); color:#fff; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; cursor:pointer; border:none; }
 
-  .section-label{ font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--text-muted); margin-bottom:12px; }
-
-  .quick-grid{ display:grid; grid-template-columns:repeat(6, 1fr); gap:12px; margin-bottom:32px; }
-  .quick-item{
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
-    padding:16px 8px; border-radius:16px; border:1px solid var(--border);
-    background:#fff; cursor:pointer; transition:all .18s ease; text-align:center;
+  .dropdown-panel{
+    position:absolute; top:48px; right:0; width:300px; background:#fff; border-radius:16px;
+    box-shadow:0 20px 40px -10px rgba(27,42,74,0.25); border:1px solid var(--border);
+    padding:14px; display:none; z-index:50; max-height:360px; overflow-y:auto;
   }
-  .quick-item:hover{ transform:translateY(-4px); box-shadow:0 10px 20px rgba(27,42,74,0.12); border-color:var(--mustard); }
-  .quick-item span{ font-size:11.5px; font-weight:600; color:#475569; line-height:1.25; }
+  .dropdown-panel.open{ display:block; }
+  .dropdown-panel h4{ font-size:13px; color:var(--navy); margin-bottom:10px; }
+  .dp-item{ padding:10px; border-radius:10px; background:var(--cream); margin-bottom:8px; }
+  .dp-item:last-child{ margin-bottom:0; }
+  .dp-title{ font-size:12.5px; font-weight:600; color:var(--navy); }
+  .dp-sub{ font-size:11px; color:var(--text-muted); margin-top:2px; }
+  .dp-empty{ font-size:12.5px; color:var(--text-muted); text-align:center; padding:12px 0; }
+  .profile-header{ display:flex; align-items:center; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--border); margin-bottom:10px; }
+  .profile-avatar{ width:42px; height:42px; border-radius:50%; background:var(--navy); color:#fff; font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .profile-name{ font-size:13.5px; font-weight:700; color:var(--navy); }
+  .profile-role{ font-size:11.5px; color:var(--text-muted); }
+  .profile-logout{ width:100%; display:flex; align-items:center; justify-content:center; gap:8px; padding:10px; border-radius:10px; border:none; background:var(--cream); color:#c0392b; font-size:13px; font-weight:600; cursor:pointer; }
+  .profile-logout:hover{ background:#fbe2e2; }
 
   .stat-grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; margin-bottom:32px; }
   .stat-card{ border-radius:16px; padding:20px; display:flex; align-items:center; gap:12px; border:1px solid var(--border); background:#fff; }
@@ -96,7 +126,7 @@
   .cal-nav strong{ color:var(--navy); }
   .cal-grid{ display:grid; grid-template-columns:repeat(7, 1fr); row-gap:8px; text-align:center; font-size:12px; }
   .cal-grid .dow{ color:var(--text-muted); font-weight:600; }
-  .cal-grid .day{ padding:4px 0; }
+  .cal-grid .day{ width:28px; height:28px; line-height:28px; margin:0 auto; border-radius:50%; }
   .cal-grid .day.dim{ color:#cbd5e1; }
   .cal-grid .day.today{ background:var(--navy); color:#fff; border-radius:50%; font-weight:700; }
   .cal-grid .day.event{ background:var(--mustard-soft); color:var(--navy); border-radius:50%; font-weight:700; }
@@ -109,13 +139,31 @@
   .notice-title{ font-size:13.5px; font-weight:600; color:var(--navy); }
   .notice-date{ font-size:11.5px; color:var(--text-muted); }
 
+  .menu-view{ display:none; }
+  .menu-view.active{ display:block; }
+
+  .announce-list .notice-item{ cursor:default; }
+
+  .data-table{ width:100%; border-collapse:collapse; font-size:13px; }
+  .data-table th{ text-align:left; padding:10px 8px; border-bottom:2px solid var(--border); font-size:12px; color:var(--text-muted); font-weight:600; }
+  .data-table td{ padding:10px 8px; border-bottom:1px solid var(--border); color:#334155; }
+  .mini-stat{ flex:1; min-width:110px; background:var(--cream); border-radius:12px; padding:12px 16px; text-align:center; }
+  .mini-stat .num{ font-size:20px; font-weight:700; color:var(--navy); }
+  .mini-stat .lbl{ font-size:11px; color:var(--text-muted); margin-top:2px; }
+
   @media (max-width: 900px){
-    .shell{ flex-direction:column; }
-    .sidebar{ width:100%; flex-direction:row; overflow-x:auto; }
-    nav{ flex-direction:row; }
-    .quick-grid{ grid-template-columns:repeat(3,1fr); }
+    .page-wrap{ padding:0; }
+    .shell{ border-radius:0; min-height:100vh; }
+    .sidebar{ position:fixed; left:-260px; top:0; bottom:0; width:230px; z-index:50; transition:left .2s ease; }
+    .sidebar.mobile-open{ left:0; }
+    .sidebar.collapsed{ width:230px; padding:28px 16px; }
+    .sidebar.collapsed .brand-title, .sidebar.collapsed .brand-sub, .sidebar.collapsed .role-tag,
+    .sidebar.collapsed .nav-item span, .sidebar.collapsed .user-card{ display:block; }
+    .sidebar.collapsed .nav-item{ justify-content:flex-start; }
+    .sidebar.collapsed .brand{ justify-content:flex-start; }
     .stat-grid{ grid-template-columns:repeat(2,1fr); }
     .bottom-grid{ grid-template-columns:1fr; }
+    .dropdown-panel{ width:260px; right:-10px; }
   }
 </style>
 </head>
@@ -124,42 +172,45 @@
 <div class="page-wrap">
   <div class="shell">
 
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="tutupSidebarMobile()"></div>
+
     <!-- SIDEBAR -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
       <div class="brand">
-        <div class="brand-badge">S</div>
+        <div class="brand-badge" id="brandBadge">
+          <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
+        </div>
         <div>
-          <div class="brand-title">SMA Portal</div>
-          <div class="brand-sub">Halmahera Selatan</div>
+          <div class="brand-title">Portal</div>
+          <div class="brand-sub">SMAN 30 Halmahera Selatan</div>
         </div>
       </div>
 
       <div class="role-tag">ORANG TUA</div>
 
-      <nav>
-        <a class="nav-item active" href="#">
+      <nav id="navMenu">
+        <a class="nav-item active" data-view="beranda" href="#">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-          Beranda
+          <span>Beranda</span>
         </a>
-        <a class="nav-item" href="#">
+        <a class="nav-item" data-view="nilai" href="#">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
-          Nilai Anak
+          <span>Nilai Anak</span>
         </a>
-        <a class="nav-item" href="#">
+        <a class="nav-item" data-view="absensi" href="#">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          Absensi Anak
+          <span>Absensi Anak</span>
         </a>
-        <a class="nav-item" href="#">
+        <a class="nav-item" data-view="pengumuman" href="#">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          Pengumuman
+          <span>Pengumuman</span>
         </a>
       </nav>
 
       <div class="sidebar-footer">
         <div class="user-card">
           Masuk sebagai
-          <strong id="userCardName">Orang Tua / Wali</strong>
-          <a href="#" onclick="logout(); return false;" style="color:var(--mustard); font-size:11px; display:inline-block; margin-top:6px;">Keluar</a>
+          <strong id="userCardName">Orang Tua</strong>
         </div>
       </div>
     </aside>
@@ -167,110 +218,130 @@
     <!-- MAIN -->
     <main>
       <div class="topbar">
-        <div>
-          <h1>Dashboard</h1>
-          <p>Senin, 27 Juli 2026</p>
+        <div class="topbar-left">
+          <button class="sidebar-toggle" id="sidebarToggle" aria-label="Tampilkan/sembunyikan menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+          <div>
+            <h1 id="viewTitle">Beranda</h1>
+            <p id="viewSubtitle">Selamat datang kembali</p>
+          </div>
         </div>
         <div class="topbar-actions">
-          <div class="icon-btn">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <div class="dropdown-wrap">
+            <button class="icon-btn" onclick="toggleDropdown('notifPanel')">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span class="badge-count" id="notifBadge" style="display:none">0</span>
+            </button>
+            <div class="dropdown-panel" id="notifPanel">
+              <h4>Notifikasi Pengumuman</h4>
+              <div id="notifList"><div class="dp-empty">Memuat...</div></div>
+            </div>
           </div>
-          <div class="avatar" id="userAvatar">OT</div>
-        </div>
-      </div>
-
-      <div class="section-label">Aksi Cepat</div>
-      <div class="quick-grid" style="grid-template-columns:repeat(3,1fr); max-width:600px;">
-        <div class="quick-item">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
-          <span>Nilai Anak</span>
-        </div>
-        <div class="quick-item">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          <span>Absensi Anak</span>
-        </div>
-        <div class="quick-item">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          <span>Pengumuman</span>
-        </div>
-      </div>
-
-      <div class="stat-grid">
-        <div class="stat-card navy">
-          <div class="stat-icon" style="background:var(--mustard)">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
-          </div>
-          <div>
-            <div class="stat-num">87.2</div>
-            <div class="stat-sub">Rata-rata Nilai Anak</div>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon" style="background:var(--mustard-soft)">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          </div>
-          <div>
-            <div class="stat-num">97%</div>
-            <div class="stat-sub">Kehadiran Semester Ini</div>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon" style="background:var(--mustard-soft)">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-          </div>
-          <div>
-            <div class="stat-num">0</div>
-            <div class="stat-sub">Catatan Konseling</div>
-          </div>
-        </div>
-        <div class="stat-card mustard">
-          <div class="stat-icon" style="background:var(--navy)">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--mustard)" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          </div>
-          <div>
-            <div class="stat-num">2</div>
-            <div class="stat-sub">Pengumuman Baru</div>
+          <div class="dropdown-wrap">
+            <button class="avatar" id="userAvatar" onclick="toggleDropdown('profilePanel')">OT</button>
+            <div class="dropdown-panel" id="profilePanel" style="width:230px;">
+              <div class="profile-header">
+                <div class="profile-avatar" id="profileAvatarBig">OT</div>
+                <div>
+                  <div class="profile-name" id="profileName">-</div>
+                  <div class="profile-role" id="profileRole">Orang Tua</div>
+                </div>
+              </div>
+              <button class="profile-logout" onclick="logout()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+                Keluar
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="bottom-grid">
-        <div class="panel">
-          <div class="cal-head">
-            <h3 style="margin:0">Kalender</h3>
-            <div class="cal-nav">&lt; <strong>Juli 2026</strong> &gt;</div>
-          </div>
-          <div class="cal-grid">
-            <span class="dow">S</span><span class="dow">S</span><span class="dow">R</span><span class="dow">K</span><span class="dow">J</span><span class="dow">S</span><span class="dow">M</span>
-            <span class="day dim">29</span><span class="day dim">30</span><span class="day">1</span><span class="day">2</span><span class="day">3</span><span class="day">4</span><span class="day">5</span>
-            <span class="day">6</span><span class="day">7</span><span class="day">8</span><span class="day">9</span><span class="day">10</span><span class="day">11</span><span class="day">12</span>
-            <span class="day">13</span><span class="day">14</span><span class="day">15</span><span class="day">16</span><span class="day">17</span><span class="day">18</span><span class="day">19</span>
-            <span class="day">20</span><span class="day">21</span><span class="day">22</span><span class="day">23</span><span class="day">24</span><span class="day">25</span><span class="day">26</span>
-            <span class="day today">27</span><span class="day event">28</span><span class="day">29</span><span class="day">30</span><span class="day">31</span>
-          </div>
-          <div class="legend"><span class="dot"></span> Ujian Semester</div>
-        </div>
-
-        <div class="panel">
-          <h3>Papan Pengumuman</h3>
-          <div class="notice-item">
-            <div class="notice-icon" style="background:var(--mustard)">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2"><path d="M3 11l18-5v12L3 14v-3Z"/><path d="M11.6 16.8a2 2 0 1 1-3.2 2.4"/></svg>
+      <!-- VIEW: BERANDA -->
+      <div class="menu-view active" id="view-beranda">
+        <div class="stat-grid">
+          <div class="stat-card navy">
+            <div class="stat-icon" style="background:var(--mustard)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
             </div>
             <div>
-              <div class="notice-title">Libur Semester Ganjil</div>
-              <div class="notice-date">15 Desember 2026</div>
+              <div class="stat-num" id="statNilai">-</div>
+              <div class="stat-sub">Rata-rata Nilai Anak</div>
             </div>
           </div>
-          <div class="notice-item">
-            <div class="notice-icon" style="background:var(--navy)">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--mustard)" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--mustard-soft)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
             </div>
             <div>
-              <div class="notice-title">Pengumpulan Nilai Rapor</div>
-              <div class="notice-date">10 Desember 2026</div>
+              <div class="stat-num" id="statPresensi">-</div>
+              <div class="stat-sub">Kehadiran Semester Ini</div>
             </div>
           </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--mustard-soft)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            </div>
+            <div>
+              <div class="stat-num" id="statKelas">-</div>
+              <div class="stat-sub">Kelas Anak</div>
+            </div>
+          </div>
+          <div class="stat-card mustard">
+            <div class="stat-icon" style="background:var(--navy)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--mustard)" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <div>
+              <div class="stat-num" id="statPengumuman">0</div>
+              <div class="stat-sub">Pengumuman</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom:24px;">
+          <h3>Data Anak</h3>
+          <div id="dataAnakWrap"><div class="dp-empty">Memuat...</div></div>
+        </div>
+
+        <div class="bottom-grid">
+          <div class="panel">
+            <div class="cal-head">
+              <h3 style="margin:0">Kalender</h3>
+              <div class="cal-nav" id="calLabel">&lt; <strong>-</strong> &gt;</div>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+            <div class="legend"><span class="dot"></span> Ada pengumuman di tanggal ini</div>
+          </div>
+
+          <div class="panel">
+            <h3>Papan Pengumuman</h3>
+            <div id="papanPengumuman"><div class="dp-empty">Memuat...</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW: NILAI ANAK -->
+      <div class="menu-view" id="view-nilai">
+        <div class="panel">
+          <h3>Nilai Anak</h3>
+          <div id="raporWrap"><div class="dp-empty">Memuat...</div></div>
+        </div>
+      </div>
+
+      <!-- VIEW: ABSENSI ANAK -->
+      <div class="menu-view" id="view-absensi">
+        <div class="panel">
+          <h3>Rekap Absensi Anak</h3>
+          <div id="ringkasanPresensi" style="display:flex; gap:12px; margin-bottom:16px; flex-wrap:wrap;"></div>
+          <div id="tabelPresensiWrap"><div class="dp-empty">Memuat...</div></div>
+        </div>
+      </div>
+
+      <!-- VIEW: PENGUMUMAN -->
+      <div class="menu-view" id="view-pengumuman">
+        <div class="panel">
+          <h3>Semua Pengumuman</h3>
+          <div id="daftarPengumumanPenuh" class="announce-list"><div class="dp-empty">Memuat...</div></div>
         </div>
       </div>
 
@@ -279,20 +350,366 @@
 </div>
 
 <script>
+const EXEC_URL = 'https://script.google.com/macros/s/AKfycbwLW8XdWVgQb3CMR1xz1V8CEDMm3e4ZhaGDZCNGZsiqvnGrhLfxSfeKtND-mKhyd-pS/exec';
+let sesi = null;
+let anakSaya = null; // { NISN, Nama, Kelas, JenisKelamin, TahunMasuk }
+let pengumumanOrtu = [];
+
+function jsonpCall(action, params) {
+  return new Promise((resolve, reject) => {
+    const callbackName = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+    const script = document.createElement('script');
+    window[callbackName] = (result) => {
+      resolve(result);
+      delete window[callbackName];
+      script.remove();
+    };
+    const query = new URLSearchParams({ action, callback: callbackName, ...(params||{}) }).toString();
+    script.src = EXEC_URL + '?' + query;
+    script.onerror = () => reject(new Error('Gagal terhubung ke server'));
+    document.body.appendChild(script);
+  });
+}
+
+/* ===== SESI ===== */
 (function cekSesi() {
-  const sesi = JSON.parse(localStorage.getItem('portalSmaSesi') || 'null');
+  sesi = JSON.parse(localStorage.getItem('portalSmaSesi') || 'null');
   if (!sesi || sesi.role !== 'OrangTua') {
     window.location.href = 'login.html';
     return;
   }
   document.getElementById('userCardName').textContent = sesi.namaLengkap;
+  document.getElementById('profileName').textContent = sesi.namaLengkap;
   const inisial = sesi.namaLengkap.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
   document.getElementById('userAvatar').textContent = inisial;
+  document.getElementById('profileAvatarBig').textContent = inisial;
+  tampilkanSapaan();
+  renderKalender();
+  muatAnak();
+  muatPengumuman();
 })();
 
 function logout() {
   localStorage.removeItem('portalSmaSesi');
   window.location.href = 'login.html';
+}
+
+function formatTanggalLengkap(d) {
+  const hari = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  return hari[d.getDay()] + ', ' + d.getDate() + ' ' + bulan[d.getMonth()] + ' ' + d.getFullYear();
+}
+function tampilkanSapaan() {
+  const jam = new Date().getHours();
+  let sapa = 'Selamat malam';
+  if (jam >= 4 && jam < 11) sapa = 'Selamat pagi';
+  else if (jam >= 11 && jam < 15) sapa = 'Selamat siang';
+  else if (jam >= 15 && jam < 18) sapa = 'Selamat sore';
+  document.getElementById('viewSubtitle').textContent = sapa + ', ' + sesi.namaLengkap.split(' ')[0] + ' — ' + formatTanggalLengkap(new Date());
+}
+
+/* ===== SIDEBAR TOGGLE (desktop: collapse, mobile: overlay) ===== */
+function isMobileView() { return window.innerWidth <= 900; }
+function terapkanStateSidebarAwal() {
+  const sb = document.getElementById('sidebar');
+  if (isMobileView()) {
+    sb.classList.remove('collapsed');
+  } else if (localStorage.getItem('ortuSidebarCollapsed') === '1') {
+    sb.classList.add('collapsed');
+  }
+}
+terapkanStateSidebarAwal();
+document.getElementById('sidebarToggle').addEventListener('click', function() {
+  const sb = document.getElementById('sidebar');
+  if (isMobileView()) {
+    sb.classList.toggle('mobile-open');
+    document.getElementById('sidebarBackdrop').classList.toggle('show');
+  } else {
+    sb.classList.toggle('collapsed');
+    localStorage.setItem('ortuSidebarCollapsed', sb.classList.contains('collapsed') ? '1' : '0');
+  }
+});
+function tutupSidebarMobile() {
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('sidebarBackdrop').classList.remove('show');
+}
+
+/* ===== DROPDOWNS ===== */
+function toggleDropdown(id) {
+  const panel = document.getElementById(id);
+  const sudahTerbuka = panel.classList.contains('open');
+  document.querySelectorAll('.dropdown-panel').forEach(p => p.classList.remove('open'));
+  if (!sudahTerbuka) {
+    panel.classList.add('open');
+    if (id === 'notifPanel') renderNotifList();
+  }
+}
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.dropdown-wrap')) {
+    document.querySelectorAll('.dropdown-panel').forEach(p => p.classList.remove('open'));
+  }
+});
+
+/* ===== SPA MENU SWITCH ===== */
+const judulView = {
+  beranda: 'Beranda',
+  nilai: 'Nilai Anak',
+  absensi: 'Absensi Anak',
+  pengumuman: 'Pengumuman'
+};
+document.querySelectorAll('.nav-item[data-view]').forEach(item => {
+  item.addEventListener('click', function(e) {
+    e.preventDefault();
+    pindahMenu(this.dataset.view);
+    this.classList.add('pulse');
+    setTimeout(() => this.classList.remove('pulse'), 300);
+    tutupSidebarMobile();
+  });
+});
+
+function pindahMenu(target) {
+  document.querySelectorAll('.nav-item[data-view]').forEach(n => n.classList.remove('active'));
+  const navTarget = document.querySelector('.nav-item[data-view="' + target + '"]');
+  if (navTarget) navTarget.classList.add('active');
+
+  document.querySelectorAll('.menu-view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + target).classList.add('active');
+
+  document.getElementById('viewTitle').textContent = judulView[target] || 'Dashboard';
+  if (target === 'beranda') {
+    tampilkanSapaan();
+  } else {
+    document.getElementById('viewSubtitle').textContent = '';
+  }
+
+  if (target === 'pengumuman') renderDaftarPengumumanPenuh();
+  if (target === 'nilai') muatNilaiAnak();
+  if (target === 'absensi') muatAbsensiAnak();
+}
+
+/* ===== DATA ANAK (linked via OrtuSiswa, by username) ===== */
+async function muatAnak() {
+  const wrap = document.getElementById('dataAnakWrap');
+  try {
+    const hasil = await jsonpCall('ortu_anak', { username: sesi.username });
+    const data = (hasil && hasil.data) || [];
+    if (!data.length) {
+      wrap.innerHTML = '<div class="dp-empty">Data anak belum terhubung ke akun ini. Hubungi Tata Usaha sekolah.</div>';
+      return;
+    }
+    anakSaya = data[0]; // asumsi 1 akun orang tua = 1 anak, sesuai konvensi akun yang ada
+    document.getElementById('statKelas').textContent = anakSaya.Kelas || '-';
+    wrap.innerHTML = '<table class="data-table">' +
+      '<tr><td style="font-weight:600; width:160px;">Nama</td><td>' + (anakSaya.Nama || '-') + '</td></tr>' +
+      '<tr><td style="font-weight:600;">NISN</td><td>' + (anakSaya.NISN || '-') + '</td></tr>' +
+      '<tr><td style="font-weight:600;">Kelas</td><td>' + (anakSaya.Kelas || '-') + '</td></tr>' +
+      '<tr><td style="font-weight:600;">Jenis Kelamin</td><td>' + (anakSaya.JenisKelamin || '-') + '</td></tr>' +
+      '</table>';
+    // langsung muat ringkasan nilai & presensi untuk kartu Beranda
+    muatNilaiAnak();
+    muatAbsensiAnak();
+  } catch (err) {
+    wrap.innerHTML = '<div class="dp-empty">Gagal memuat data anak.</div>';
+  }
+}
+
+/* ===== NILAI ANAK (read-only, dikelompokkan per tahun ajaran/semester seperti rapor) ===== */
+async function muatNilaiAnak() {
+  const wrap = document.getElementById('raporWrap');
+  if (!anakSaya) { wrap.innerHTML = '<div class="dp-empty">Data anak belum tersedia.</div>'; return; }
+  wrap.innerHTML = '<div class="dp-empty">Memuat...</div>';
+  try {
+    const hasil = await jsonpCall('ortu_nilaiAnak', { nisn: anakSaya.NISN });
+    const data = (hasil && hasil.data) || [];
+    if (!data.length) { wrap.innerHTML = '<div class="dp-empty">Belum ada nilai yang tercatat.</div>'; return; }
+
+    const grup = {};
+    data.forEach(n => {
+      const key = (n.TahunAjaran || '-') + ' / Semester ' + (n.Semester || '-');
+      if (!grup[key]) grup[key] = {};
+      if (!grup[key][n.Mapel]) grup[key][n.Mapel] = [];
+      grup[key][n.Mapel].push(n);
+    });
+
+    let html = '';
+    let totalKeseluruhan = 0, jumlahKeseluruhan = 0;
+    Object.keys(grup).forEach(periode => {
+      html += '<h4 style="margin:18px 0 8px;">' + periode + '</h4>';
+      html += '<table class="data-table"><thead><tr><th>Mapel</th><th>Nilai Akhir</th></tr></thead><tbody>';
+      let totalAkhir = 0, jumlahAkhir = 0;
+      Object.keys(grup[periode]).forEach(mapel => {
+        const rows = grup[periode][mapel];
+        const adaNilaiAkhir = rows.find(r => r.NilaiAkhir !== undefined && r.NilaiAkhir !== '');
+        const nilaiTampil = adaNilaiAkhir ? adaNilaiAkhir.NilaiAkhir : '-';
+        if (!isNaN(Number(nilaiTampil))) { totalAkhir += Number(nilaiTampil); jumlahAkhir++; totalKeseluruhan += Number(nilaiTampil); jumlahKeseluruhan++; }
+        html += '<tr><td>' + mapel + '</td><td>' + nilaiTampil + '</td></tr>';
+      });
+      const rataPeriode = jumlahAkhir ? Math.round((totalAkhir/jumlahAkhir)*10)/10 : '-';
+      html += '<tr style="font-weight:700;"><td>Rata-rata</td><td>' + rataPeriode + '</td></tr>';
+      html += '</tbody></table>';
+    });
+    wrap.innerHTML = html;
+    const rataKeseluruhan = jumlahKeseluruhan ? Math.round((totalKeseluruhan/jumlahKeseluruhan)*10)/10 : null;
+    const statEl = document.getElementById('statNilai');
+    if (statEl) statEl.textContent = rataKeseluruhan !== null ? rataKeseluruhan : '-';
+  } catch (err) {
+    wrap.innerHTML = '<div class="dp-empty">Gagal memuat nilai anak.</div>';
+  }
+}
+
+/* ===== ABSENSI ANAK (read-only) ===== */
+async function muatAbsensiAnak() {
+  const wrap = document.getElementById('tabelPresensiWrap');
+  const ringkasanEl = document.getElementById('ringkasanPresensi');
+  if (!anakSaya) { wrap.innerHTML = '<div class="dp-empty">Data anak belum tersedia.</div>'; return; }
+  wrap.innerHTML = '<div class="dp-empty">Memuat...</div>';
+  try {
+    const hasil = await jsonpCall('ortu_absensiAnak', { nisn: anakSaya.NISN });
+    const data = (hasil && hasil.data) || [];
+    if (!data.length) {
+      wrap.innerHTML = '<div class="dp-empty">Belum ada presensi yang tercatat.</div>';
+      ringkasanEl.innerHTML = '';
+      const statEl = document.getElementById('statPresensi');
+      if (statEl) statEl.textContent = '-';
+      return;
+    }
+    const ringkasan = { Hadir: 0, Sakit: 0, Izin: 0, Alpa: 0 };
+    data.forEach(a => { if (ringkasan.hasOwnProperty(a.Status)) ringkasan[a.Status]++; });
+    ringkasanEl.innerHTML = Object.keys(ringkasan).map(k =>
+      '<div class="mini-stat"><div class="num">' + ringkasan[k] + '</div><div class="lbl">' + k + '</div></div>'
+    ).join('');
+    const persenHadir = Math.round((ringkasan.Hadir / data.length) * 100);
+    const statEl = document.getElementById('statPresensi');
+    if (statEl) statEl.textContent = persenHadir + '%';
+
+    let html = '<table class="data-table"><thead><tr><th>Tanggal</th><th>Mapel</th><th>Status</th></tr></thead><tbody>';
+    data.sort((a, b) => new Date(b.Tanggal) - new Date(a.Tanggal));
+    data.forEach(a => {
+      html += '<tr><td>' + (a.Tanggal || '-') + '</td><td>' + (a.Mapel || '-') + '</td><td>' + (a.Status || '-') + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+  } catch (err) {
+    wrap.innerHTML = '<div class="dp-empty">Gagal memuat data presensi.</div>';
+  }
+}
+
+/* ===== PENGUMUMAN ===== */
+async function muatPengumuman() {
+  try {
+    const hasil = await jsonpCall('pengumuman_list', { role: 'OrangTua' });
+    if (hasil.success) {
+      pengumumanOrtu = (hasil.data || []).slice().sort((a, b) => new Date(b.Tanggal) - new Date(a.Tanggal));
+      document.getElementById('statPengumuman').textContent = pengumumanOrtu.length;
+      renderPapanPengumuman();
+      renderKalender();
+      renderBadge();
+    }
+  } catch (e) {
+    console.error('Gagal muat pengumuman', e);
+    document.getElementById('papanPengumuman').innerHTML = '<div class="dp-empty">Gagal memuat pengumuman.</div>';
+  }
+}
+
+function iconPengumuman() {
+  return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2"><path d="M3 11l18-5v12L3 14v-3Z"/><path d="M11.6 16.8a2 2 0 1 1-3.2 2.4"/></svg>';
+}
+
+function renderPapanPengumuman() {
+  const target = document.getElementById('papanPengumuman');
+  if (!pengumumanOrtu.length) {
+    target.innerHTML = '<div class="dp-empty">Belum ada pengumuman.</div>';
+    return;
+  }
+  target.innerHTML = pengumumanOrtu.slice(0, 5).map(p => `
+    <div class="notice-item">
+      <div class="notice-icon" style="background:var(--mustard)">${iconPengumuman()}</div>
+      <div>
+        <div class="notice-title">${p.Judul || ''}</div>
+        <div class="notice-date">${p.Tanggal || ''}</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderDaftarPengumumanPenuh() {
+  const target = document.getElementById('daftarPengumumanPenuh');
+  if (!pengumumanOrtu.length) {
+    target.innerHTML = '<div class="dp-empty">Belum ada pengumuman.</div>';
+    return;
+  }
+  target.innerHTML = pengumumanOrtu.map(p => `
+    <div class="notice-item">
+      <div class="notice-icon" style="background:var(--mustard)">${iconPengumuman()}</div>
+      <div>
+        <div class="notice-title">${p.Judul || ''}</div>
+        <div class="notice-date">${p.Tanggal || ''}${p.Isi ? ' — ' + p.Isi : ''}</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderNotifList() {
+  const target = document.getElementById('notifList');
+  const badge = document.getElementById('notifBadge');
+  const terakhirDibaca = localStorage.getItem('ortuPengumumanTerakhirDibaca') || '';
+  if (!pengumumanOrtu.length) {
+    target.innerHTML = '<div class="dp-empty">Belum ada notifikasi.</div>';
+  } else {
+    target.innerHTML = pengumumanOrtu.slice(0, 5).map(p => `
+      <div class="dp-item">
+        <div class="dp-title">${p.Judul || ''}</div>
+        <div class="dp-sub">${p.Tanggal || ''}</div>
+      </div>`).join('');
+    if (pengumumanOrtu[0] && pengumumanOrtu[0].Tanggal) {
+      localStorage.setItem('ortuPengumumanTerakhirDibaca', pengumumanOrtu[0].Tanggal);
+    }
+  }
+  badge.style.display = 'none';
+}
+function renderBadge() {
+  const badge = document.getElementById('notifBadge');
+  const terakhirDibaca = localStorage.getItem('ortuPengumumanTerakhirDibaca') || '';
+  const belum = pengumumanOrtu.filter(p => (p.Tanggal || '') > terakhirDibaca).length;
+  if (belum > 0) { badge.style.display = 'flex'; badge.textContent = belum; }
+  else { badge.style.display = 'none'; }
+}
+
+/* ===== KALENDER (dinamis, Senin di kolom pertama) ===== */
+function renderKalender() {
+  const now = new Date();
+  const tahun = now.getFullYear();
+  const bulan = now.getMonth();
+  const namaBulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  document.getElementById('calLabel').innerHTML = '&lt; <strong>' + namaBulan[bulan] + ' ' + tahun + '</strong> &gt;';
+
+  const tanggalBerpengumuman = new Set(
+    pengumumanOrtu.map(p => (p.Tanggal || '').slice(0, 10))
+  );
+
+  const firstDay = new Date(tahun, bulan, 1);
+  let startOffset = firstDay.getDay() - 1; // Senin = 0
+  if (startOffset < 0) startOffset = 6;
+
+  const jumlahHari = new Date(tahun, bulan + 1, 0).getDate();
+  const hariSebelumnya = new Date(tahun, bulan, 0).getDate();
+
+  let html = '<span class="dow">S</span><span class="dow">S</span><span class="dow">R</span><span class="dow">K</span><span class="dow">J</span><span class="dow">S</span><span class="dow">M</span>';
+
+  for (let i = startOffset; i > 0; i--) {
+    html += '<span class="day dim">' + (hariSebelumnya - i + 1) + '</span>';
+  }
+  const hariIni = now.getDate();
+  for (let d = 1; d <= jumlahHari; d++) {
+    const tgl = tahun + '-' + String(bulan+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+    let kelas = 'day';
+    if (d === hariIni) kelas += ' today';
+    else if (tanggalBerpengumuman.has(tgl)) kelas += ' event';
+    html += '<span class="' + kelas + '">' + d + '</span>';
+  }
+  const sisa = (7 - ((startOffset + jumlahHari) % 7)) % 7;
+  for (let i = 1; i <= sisa; i++) {
+    html += '<span class="day dim">' + i + '</span>';
+  }
+  document.getElementById('calGrid').innerHTML = html;
 }
 </script>
 </body>
