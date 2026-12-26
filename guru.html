@@ -278,23 +278,35 @@
     .page-wrap{ padding:6px; }
     main{ padding:12px; }
   }
-/* ===== Cetak Rapor: saat print, hanya area rapor yang tampil ===== */
-.rapor-sheet{ background:#fff; padding:24px; border:1px solid var(--border); border-radius:12px; font-size:13px; line-height:1.5; color:#1f2937; }
-.rapor-sheet h2{ text-align:center; margin:0 0 4px; color:var(--navy); font-size:16px; }
-.rapor-sheet .rapor-sub{ text-align:center; font-size:12px; color:var(--text-muted); margin-bottom:18px; }
-.rapor-identitas{ display:grid; grid-template-columns:1fr 1fr; gap:4px 24px; margin-bottom:18px; font-size:12.5px; }
-.rapor-identitas div{ display:flex; gap:6px; }
-.rapor-identitas b{ min-width:150px; display:inline-block; font-weight:600; color:var(--navy); }
+/* ===== Cetak Rapor: saat print, hanya area rapor yang tampil (format mengikuti rapor Excel asli) ===== */
+.rapor-sheet{ background:#fff; padding:28px; border:1px solid var(--border); border-radius:12px; font-size:11.5px; line-height:1.4; color:#000; font-family:Arial, sans-serif; margin-bottom:24px; }
+.rapor-sheet h2{ text-align:center; margin:0 0 18px; color:#000; font-size:14px; font-weight:700; letter-spacing:0.5px; }
+.rapor-identitas{ display:grid; grid-template-columns:1fr 1fr; gap:3px 24px; margin-bottom:16px; font-size:11.5px; }
+.rapor-id-kolom div{ display:flex; gap:4px; }
+.rapor-id-kolom b{ min-width:120px; display:inline-block; font-weight:400; }
 .rapor-sheet table{ width:100%; border-collapse:collapse; margin-bottom:16px; }
-.rapor-sheet th, .rapor-sheet td{ border:1px solid #cbd5e1; padding:6px 8px; font-size:12px; text-align:left; vertical-align:top; }
-.rapor-sheet th{ background:var(--cream); }
-.rapor-ttd{ display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:28px; font-size:12.5px; text-align:center; }
-.rapor-ttd .ttd-line{ margin-top:56px; border-top:1px solid #334155; padding-top:4px; font-weight:600; }
+.rapor-sheet th, .rapor-sheet td{ border:1px solid #000; padding:5px 7px; font-size:11px; text-align:left; vertical-align:top; }
+.rapor-sheet th{ background:#eaeaea; font-weight:700; text-align:center; }
+.rapor-tabel-nilai td:first-child{ text-align:center; }
+.rapor-tp-baris{ margin-bottom:3px; }
+.rapor-tp-baris:last-child{ margin-bottom:0; }
+.rapor-dua-kolom{ display:grid; grid-template-columns:230px 1fr; gap:16px; align-items:start; }
+.rapor-tabel-catatan td{ min-height:60px; }
+.rapor-tabel-tanggapan td{ min-height:70px; }
+.rapor-ttd-wrap{ margin-top:22px; font-size:11.5px; }
+.rapor-ttd-tanggal{ text-align:right; margin-bottom:8px; }
+.rapor-ttd-baris{ display:grid; grid-template-columns:1fr 1fr; gap:24px; text-align:center; }
+.rapor-ttd-kolom .ttd-line{ margin-top:48px; }
+.rapor-ttd-nama{ font-weight:700; text-decoration:underline; margin-top:2px; }
+.rapor-ttd-kepsek{ width:260px; margin:18px auto 0; text-align:center; }
+.rapor-ttd-kepsek .ttd-line{ margin-top:48px; }
 @media print {
   body *{ visibility:hidden; }
   #raporCetakArea, #raporCetakArea *{ visibility:visible; }
   #raporCetakArea{ position:absolute; top:0; left:0; width:100%; margin:0; padding:0; }
-  #raporCetakArea .rapor-sheet{ border:none; padding:0; }
+  #raporCetakArea .rapor-sheet{ border:none; padding:0; border-radius:0; margin-bottom:0; }
+  .rapor-halaman{ page-break-after:always; }
+  .rapor-halaman-2{ page-break-after:auto; }
 }
 </style>
 </head>
@@ -718,8 +730,8 @@
             </div>
             <div class="table-wrap">
               <table class="data-table" id="tableCatatanWali">
-                <thead><tr><th>Nama Siswa</th><th>Catatan Wali Kelas</th></tr></thead>
-                <tbody><tr><td colspan="2" class="empty-state">Memuat...</td></tr></tbody>
+                <thead><tr><th>Nama Siswa</th><th>Catatan Wali Kelas</th><th>Ekstrakurikuler</th></tr></thead>
+                <tbody><tr><td colspan="3" class="empty-state">Memuat...</td></tr></tbody>
               </table>
             </div>
             <button type="button" class="btn-primary" id="btnSimpanCatatanWali" style="margin-top:14px;">Simpan Semua Catatan</button>
@@ -2070,20 +2082,22 @@ async function muatCatatanWaliAwal() {
 
 async function muatTabelCatatanWali() {
   const tbody = document.querySelector('#tableCatatanWali tbody');
-  tbody.innerHTML = '<tr><td colspan="2" class="empty-state">Memuat...</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="3" class="empty-state">Memuat...</td></tr>';
   const semester = document.getElementById('cwkSemester').value;
   const tahunAjaran = document.getElementById('cwkTahunAjaran').value;
   try {
     const hasil = await jsonpCall('catatanWaliKelas_list', { kelas: waliKelasSaya, semester, tahunAjaran });
     if (!hasil.success || !hasil.data.length) {
-      tbody.innerHTML = '<tr><td colspan="2" class="empty-state">Belum ada data siswa di kelas ini</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="3" class="empty-state">Belum ada data siswa di kelas ini</td></tr>';
       return;
     }
     tbody.innerHTML = hasil.data.map(s =>
-      '<tr><td style="width:200px;">' + esc(s.nama) + '</td><td><textarea class="cwkCatatan" data-nisn="' + esc(s.nisn) + '" style="width:100%;min-height:64px;" placeholder="Tulis catatan perkembangan siswa...">' + esc(s.catatan) + '</textarea></td></tr>'
+      '<tr><td style="width:180px;">' + esc(s.nama) + '</td>' +
+      '<td><textarea class="cwkCatatan" data-nisn="' + esc(s.nisn) + '" style="width:100%;min-height:64px;" placeholder="Tulis catatan perkembangan siswa...">' + esc(s.catatan) + '</textarea></td>' +
+      '<td><textarea class="cwkEkskul" data-nisn="' + esc(s.nisn) + '" style="width:100%;min-height:64px;" placeholder="Satu baris per ekskul, contoh:&#10;Pramuka : Baik&#10;Tim bola voli : Baik">' + esc(s.ekstrakurikuler) + '</textarea></td></tr>'
     ).join('');
   } catch (e) {
-    tbody.innerHTML = '<tr><td colspan="2" class="empty-state">Gagal memuat data</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="3" class="empty-state">Gagal memuat data</td></tr>';
   }
 }
 
@@ -2100,8 +2114,10 @@ document.getElementById('btnSimpanCatatanWali').addEventListener('click', async 
   const textareas = document.querySelectorAll('#tableCatatanWali .cwkCatatan');
   try {
     for (const ta of textareas) {
+      const taEkskul = document.querySelector('#tableCatatanWali .cwkEkskul[data-nisn="' + ta.dataset.nisn + '"]');
       await jsonpCall('catatanWaliKelas_simpan', {
-        nisn: ta.dataset.nisn, kelas: waliKelasSaya, semester, tahunAjaran, catatan: ta.value, nip: SESI.refID
+        nisn: ta.dataset.nisn, kelas: waliKelasSaya, semester, tahunAjaran, catatan: ta.value,
+        ekstrakurikuler: taEkskul ? taEkskul.value : '', nip: SESI.refID
       });
     }
     msg.textContent = 'Semua catatan tersimpan.';
@@ -2174,51 +2190,101 @@ document.getElementById('btnTampilkanRapor').addEventListener('click', async fun
 
 function renderRaporHTML(d) {
   const s = d.siswa;
-  const namaSemester = String(d.semester) === '1' ? 'Ganjil' : 'Genap';
-  const baitIdentitas = (label, value) => '<div><b>' + label + '</b><span>: ' + esc(value || '-') + '</span></div>';
 
-  const baitNilai = (d.nilai || []).map(n =>
-    '<tr><td>' + esc(n.mapel) + '</td><td style="text-align:center;">' + esc(n.nilaiAkhir === '' ? '-' : n.nilaiAkhir) + '</td><td>' + esc(n.deskripsi) + '</td></tr>'
-  ).join('') || '<tr><td colspan="3" style="text-align:center;">Belum ada nilai yang diinput</td></tr>';
+  const baitNilai = (d.nilai || []).slice().sort((a,b)=>a.noMapel-b.noMapel).map(n => {
+    const nilaiNum = parseFloat(n.nilaiAkhir);
+    const nilaiTampil = (n.nilaiAkhir === '' || n.nilaiAkhir === undefined) ? '-' : n.nilaiAkhir;
+    const warnaNilai = (!isNaN(nilaiNum) && nilaiNum < 70) ? 'color:#c00;font-weight:600;' : '';
+    const capaianHtml = (n.capaianBaris && n.capaianBaris.length)
+      ? n.capaianBaris.map(b => '<div class="rapor-tp-baris">' + esc(b) + '</div>').join('')
+      : '<div class="rapor-tp-baris">-</div>';
+    return '<tr><td style="text-align:center;">' + n.noMapel + '</td><td>' + esc(n.mapel) + '</td>' +
+      '<td style="text-align:center;' + warnaNilai + '">' + esc(nilaiTampil) + '</td>' +
+      '<td>' + capaianHtml + '</td></tr>';
+  }).join('') || '<tr><td colspan="4" style="text-align:center;">Belum ada nilai yang diinput</td></tr>';
 
   const a = d.absensi || {};
 
+  const baitEkskul = (d.ekstrakurikuler || []).length
+    ? d.ekstrakurikuler.map((e, i) => '<tr><td style="text-align:center;">' + (i+1) + '</td><td>' + esc(e.nama) + '</td><td>' + esc(e.keterangan) + '</td></tr>').join('')
+    : '<tr><td colspan="3" style="text-align:center;">-</td></tr>';
+
+  const namaOrangTua = d.orangTuaNama || 'Orang Tua / Wali';
+  const waliKelas = d.waliKelas || { nama: '-', nip: '' };
+  const kepsek = d.kepalaSekolah || { nama: '-', nip: '' };
+  const tempatTanggal = (d.tempatRapor || '') + (d.tanggalRapor ? ', ' + d.tanggalRapor : '');
+
   return `
-    <div class="rapor-sheet">
-      <h2>LAPORAN HASIL BELAJAR PESERTA DIDIK</h2>
-      <div class="rapor-sub">SMA Negeri 30 Halmahera Selatan — Semester ${esc(namaSemester)} Tahun Ajaran ${esc(d.tahunAjaran)}</div>
+    <div class="rapor-sheet rapor-halaman">
+      <h2>LAPORAN HASIL BELAJAR<br>(RAPOR)</h2>
       <div class="rapor-identitas">
-        ${baitIdentitas('Nama Peserta Didik', s.Nama)}
-        ${baitIdentitas('NISN / NIS', (s.NISN || '-') + ' / ' + (s.NIS || '-'))}
-        ${baitIdentitas('Kelas', s.Kelas)}
-        ${baitIdentitas('Jenis Kelamin', s.JenisKelamin === 'L' ? 'Laki-laki' : (s.JenisKelamin === 'P' ? 'Perempuan' : '-'))}
-        ${baitIdentitas('Tempat, Tanggal Lahir', (s.TempatLahir || '-') + ', ' + (s.TanggalLahir || '-'))}
-        ${baitIdentitas('Agama', s.Agama)}
-        ${baitIdentitas('Asal Sekolah', s.AsalSekolah)}
-        ${baitIdentitas('Alamat', s.Alamat)}
-        ${baitIdentitas('Nama Ayah / Pekerjaan', (s.NamaAyah || '-') + ' / ' + (s.PekerjaanAyah || '-'))}
-        ${baitIdentitas('Nama Ibu / Pekerjaan', (s.NamaIbu || '-') + ' / ' + (s.PekerjaanIbu || '-'))}
-        ${s.NamaWali ? baitIdentitas('Nama Wali / Pekerjaan', (s.NamaWali || '-') + ' / ' + (s.PekerjaanWali || '-')) : ''}
+        <div class="rapor-id-kolom">
+          <div><b>Nama Peserta Didik</b><span>: ${esc(s.Nama || '-')}</span></div>
+          <div><b>NISN</b><span>: ${esc(s.NISN || '-')}</span></div>
+          <div><b>Sekolah</b><span>: SMA Negeri 30 Halmahera Selatan</span></div>
+          <div><b>Alamat</b><span>: ${esc(s.Alamat || '-')}</span></div>
+        </div>
+        <div class="rapor-id-kolom">
+          <div><b>Kelas</b><span>: ${esc(s.Kelas || '-')}</span></div>
+          <div><b>Fase</b><span>: ${esc(d.fase || '-')}</span></div>
+          <div><b>Semester</b><span>: ${esc(d.semesterRomawi || '-')}</span></div>
+          <div><b>Tahun Pelajaran</b><span>: ${esc(d.tahunAjaran || '-')}</span></div>
+        </div>
       </div>
 
-      <table>
-        <thead><tr><th style="width:28%;">Mata Pelajaran</th><th style="width:10%;">Nilai Akhir</th><th>Capaian Kompetensi</th></tr></thead>
+      <table class="rapor-tabel-nilai">
+        <thead><tr><th style="width:5%;">No</th><th style="width:20%;">Mata Pelajaran</th><th style="width:9%;">Nilai Akhir</th><th>Capaian Kompetensi</th></tr></thead>
         <tbody>${baitNilai}</tbody>
       </table>
+    </div>
 
-      <table>
-        <thead><tr><th>Sakit</th><th>Izin</th><th>Alpa</th></tr></thead>
-        <tbody><tr><td style="text-align:center;">${a.sakit || 0}</td><td style="text-align:center;">${a.izin || 0}</td><td style="text-align:center;">${a.alpa || 0}</td></tr></tbody>
+    <div class="rapor-sheet rapor-halaman rapor-halaman-2">
+      <table class="rapor-tabel-ekskul">
+        <thead><tr><th style="width:6%;">No</th><th style="width:30%;">Ekstrakurikuler</th><th>Keterangan</th></tr></thead>
+        <tbody>${baitEkskul}</tbody>
       </table>
 
-      <table>
-        <thead><tr><th>Catatan Wali Kelas</th></tr></thead>
-        <tbody><tr><td>${esc(d.catatanWali || '-')}</td></tr></tbody>
+      <div class="rapor-dua-kolom">
+        <table class="rapor-tabel-absen">
+          <thead><tr><th colspan="2">Ketidakhadiran</th></tr></thead>
+          <tbody>
+            <tr><td>Sakit</td><td style="text-align:center;">${a.sakit || 0} hari</td></tr>
+            <tr><td>Izin</td><td style="text-align:center;">${a.izin || 0} hari</td></tr>
+            <tr><td>Tanpa Keterangan</td><td style="text-align:center;">${a.alpa || 0} hari</td></tr>
+          </tbody>
+        </table>
+        <table class="rapor-tabel-catatan">
+          <thead><tr><th>Catatan Wali Kelas</th></tr></thead>
+          <tbody><tr><td>${esc(d.catatanWali || '-')}</td></tr></tbody>
+        </table>
+      </div>
+
+      <table class="rapor-tabel-tanggapan">
+        <thead><tr><th>Tanggapan Orang Tua/Wali Murid</th></tr></thead>
+        <tbody><tr><td>&nbsp;<br>&nbsp;<br>&nbsp;</td></tr></tbody>
       </table>
 
-      <div class="rapor-ttd">
-        <div>Orang Tua / Wali<div class="ttd-line">&nbsp;</div></div>
-        <div>Wali Kelas<div class="ttd-line">&nbsp;</div></div>
+      <div class="rapor-ttd-wrap">
+        <div class="rapor-ttd-tanggal">${esc(tempatTanggal)}</div>
+        <div class="rapor-ttd-baris">
+          <div class="rapor-ttd-kolom">
+            <div>Orang Tua</div>
+            <div class="ttd-line">&nbsp;</div>
+            <div class="rapor-ttd-nama">${esc(namaOrangTua)}</div>
+          </div>
+          <div class="rapor-ttd-kolom">
+            <div>Wali Kelas</div>
+            <div class="ttd-line">&nbsp;</div>
+            <div class="rapor-ttd-nama">${esc(waliKelas.nama)}</div>
+            <div>NIP ${esc(waliKelas.nip || '-')}</div>
+          </div>
+        </div>
+        <div class="rapor-ttd-kepsek">
+          <div>Kepala Sekolah</div>
+          <div class="ttd-line">&nbsp;</div>
+          <div class="rapor-ttd-nama">${esc(kepsek.nama)}</div>
+          <div>NIP ${esc(kepsek.nip || '-')}</div>
+        </div>
       </div>
     </div>
   `;
