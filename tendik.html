@@ -798,6 +798,7 @@
             <option value="SU">Surat Undangan (SU)</option>
             <option value="PANGGILAN_ORTU">Surat Panggilan Orang Tua</option>
             <option value="SE">Surat Edaran</option>
+            <option value="SK_ST">SK Kepanitiaan / Surat Tugas</option>
           </select>
         </div>
 
@@ -1015,6 +1016,52 @@
                 <textarea id="soSePoin" rows="5" placeholder="cth.&#10;Penilaian Akhir Semester dilaksanakan tanggal 1-10 Desember 2026&#10;Siswa wajib hadir tepat waktu sesuai jadwal&#10;Siswa yang berhalangan hadir wajib melampirkan surat keterangan" style="width:100%; padding:8px; margin-top:4px; border:1px solid var(--border); border-radius:8px;"></textarea></div>
               <div style="grid-column:1 / -1;"><label style="font-size:12.5px; font-weight:600; color:var(--navy);">Penutup</label>
                 <textarea id="soSePenutup" rows="2" style="width:100%; padding:8px; margin-top:4px; border:1px solid var(--border); border-radius:8px;">Demikian edaran ini disampaikan untuk diketahui dan dilaksanakan sebagaimana mestinya. Atas perhatian dan kerja samanya, kami ucapkan terima kasih.</textarea></div>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:18px;">
+              <button onclick="soBuatSurat()" style="background:var(--mustard); color:var(--navy); border:none; padding:10px 20px; border-radius:10px; font-weight:600; cursor:pointer;">Buat & Unduh Surat</button>
+            </div>
+            <div id="soMsg" style="margin-top:10px; font-size:12.5px;"></div>
+          </div>
+        </div>
+
+        <!-- FORM: SK KEPANITIAAN / SURAT TUGAS -->
+        <div id="soForm-SK_ST" class="so-form" style="display:none;">
+          <div class="panel" style="margin-bottom:20px;">
+            <h3>Isi Data Surat</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+              <div><label style="font-size:12.5px; font-weight:600; color:var(--navy);">Tipe Dokumen</label>
+                <select id="soSkstTipe" onchange="soSkstGantiTipe()" style="width:100%; padding:8px; margin-top:4px; border:1px solid var(--border); border-radius:8px;">
+                  <option value="ST">Surat Tugas</option>
+                  <option value="SK">SK Kepanitiaan</option>
+                </select></div>
+              <div><label style="font-size:12.5px; font-weight:600; color:var(--navy);">Tanggal Surat</label>
+                <input type="date" id="soSkstTanggalSurat" style="width:100%; padding:8px; margin-top:4px; border:1px solid var(--border); border-radius:8px;"></div>
+              <div style="grid-column:1 / -1;"><label style="font-size:12.5px; font-weight:600; color:var(--navy);">Nomor Surat (kode klasifikasi untuk SK Kepanitiaan mengikuti isi/kegiatan — sesuaikan manual jika perlu)</label>
+                <input type="text" id="soSkstNomor" style="width:100%; padding:8px; margin-top:4px; border:1px solid var(--border); border-radius:8px;"></div>
+              <div style="grid-column:1 / -1;"><label style="font-size:12.5px; font-weight:600; color:var(--navy);">Tentang / Judul Kegiatan</label>
+                <input type="text" id="soSkstTentang" placeholder="cth. Panitia Pelaksanaan Asesmen Nasional Berbasis Komputer (ANBK) Tahun Pelajaran 2026/2027" style="width:100%; padding:8px; margin-top:4px; border:1px solid var(--border); border-radius:8px;"></div>
+              <div style="grid-column:1 / -1;"><label style="font-size:12.5px; font-weight:600; color:var(--navy);">Menimbang (satu baris = satu poin a, b, c, ...)</label>
+                <textarea id="soSkstMenimbang" rows="3" style="width:100%; padding:8px; margin-top:4px; border:1px solid var(--border); border-radius:8px;">bahwa untuk kelancaran pelaksanaan kegiatan sekolah, dipandang perlu membentuk panitia/menunjuk petugas yang bertanggung jawab atas pelaksanaan kegiatan dimaksud;
+bahwa untuk keperluan tersebut, perlu ditetapkan Keputusan/Surat Tugas Kepala Sekolah.</textarea></div>
+              <div style="grid-column:1 / -1;"><label style="font-size:12.5px; font-weight:600; color:var(--navy);">Mengingat (satu baris = satu poin 1, 2, 3, ...)</label>
+                <textarea id="soSkstMengingat" rows="5" style="width:100%; padding:8px; margin-top:4px; border:1px solid var(--border); border-radius:8px;">Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional;
+Peraturan Pemerintah Nomor 57 Tahun 2021 jo. Peraturan Pemerintah Nomor 4 Tahun 2022 tentang Standar Nasional Pendidikan;
+Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi Nomor 21 Tahun 2022 tentang Standar Penilaian Pendidikan;
+Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi Nomor 12 Tahun 2024 tentang Kurikulum Merdeka;
+Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 1 Tahun 2026 tentang Standar Proses Pendidikan.</textarea></div>
+              <div style="grid-column:1 / -1;"><label style="font-size:12.5px; font-weight:600; color:var(--navy);">Diktum Memutuskan (satu baris = satu diktum PERTAMA, KEDUA, ...)</label>
+                <textarea id="soSkstDiktum" rows="4" style="width:100%; padding:8px; margin-top:4px; border:1px solid var(--border); border-radius:8px;">Menetapkan nama-nama sebagaimana tercantum dalam lampiran keputusan/surat tugas ini sebagai panitia/petugas pelaksana kegiatan dimaksud;
+Panitia/petugas sebagaimana dimaksud pada diktum PERTAMA bertanggung jawab atas pelaksanaan tugasnya dan melaporkan hasilnya kepada Kepala Sekolah;
+Segala biaya yang timbul akibat keputusan/surat tugas ini dibebankan pada anggaran sekolah yang sesuai;
+Keputusan/Surat Tugas ini berlaku sejak tanggal ditetapkan, dengan ketentuan apabila di kemudian hari terdapat kekeliruan akan diadakan perbaikan sebagaimana mestinya.</textarea></div>
+              <div style="grid-column:1 / -1;">
+                <label style="font-size:12.5px; font-weight:600; color:var(--navy);">Lampiran — Daftar Panitia/Petugas</label>
+                <table class="data-table" style="margin-top:6px;">
+                  <thead><tr><th style="width:36px;">No</th><th>Nama</th><th>Jabatan dalam Panitia/Tugas</th><th>Jabatan di Sekolah</th><th style="width:40px;"></th></tr></thead>
+                  <tbody id="soSkstLampiranBody"></tbody>
+                </table>
+                <button type="button" onclick="soSkstTambahBaris()" style="margin-top:8px; background:#eef1f6; color:var(--navy); border:1px solid var(--border); padding:6px 14px; border-radius:8px; font-weight:600; cursor:pointer;">+ Tambah Baris</button>
+              </div>
             </div>
             <div style="display:flex; gap:10px; margin-top:18px;">
               <button onclick="soBuatSurat()" style="background:var(--mustard); color:var(--navy); border:none; padding:10px 20px; border-radius:10px; font-weight:600; cursor:pointer;">Buat & Unduh Surat</button>
@@ -2902,6 +2949,13 @@ function soGantiJenisSurat() {
   if (jenis === 'SE' && !document.getElementById('soSeTanggalSurat').value) {
     document.getElementById('soSeTanggalSurat').value = new Date().toISOString().split('T')[0];
   }
+  if (jenis === 'SK_ST') {
+    if (!document.getElementById('soSkstTanggalSurat').value) {
+      document.getElementById('soSkstTanggalSurat').value = new Date().toISOString().split('T')[0];
+    }
+    if (soSkstLampiranData.length === 0) soSkstTambahBaris();
+    soSkstAmbilNomor();
+  }
   soUpdatePreviewLive();
 }
 
@@ -2916,6 +2970,52 @@ function soAmbilNomorOtomatis(jenis) {
     if (jenis === 'SE') document.getElementById('soSeNomor').value = res.nomor;
     soUpdatePreviewLive();
   });
+}
+
+// ===== SK KEPANITIAAN / SURAT TUGAS =====
+var soSkstLampiranData = [];
+
+function soSkstGantiTipe() {
+  soSkstAmbilNomor();
+}
+
+function soSkstAmbilNomor() {
+  var tipe = document.getElementById('soSkstTipe').value;
+  var jenisKode = tipe === 'SK' ? 'SK_KEPANITIAAN' : 'SURAT_TUGAS';
+  jsonpCall('surat_nomor_otomatis', { jenis: jenisKode }).then(function(res) {
+    document.getElementById('soSkstNomor').value = res.nomor;
+    soUpdatePreviewLive();
+  });
+}
+
+function soSkstRenderBaris() {
+  var tbody = document.getElementById('soSkstLampiranBody');
+  tbody.innerHTML = soSkstLampiranData.map(function(row, i) {
+    return '<tr>' +
+      '<td>' + (i + 1) + '</td>' +
+      '<td><input type="text" value="' + (row.nama || '').replace(/"/g, '&quot;') + '" oninput="soSkstUbahBaris(' + i + ', \'nama\', this.value)" style="width:100%; padding:6px; border:1px solid var(--border); border-radius:6px;"></td>' +
+      '<td><input type="text" value="' + (row.jabatanPanitia || '').replace(/"/g, '&quot;') + '" oninput="soSkstUbahBaris(' + i + ', \'jabatanPanitia\', this.value)" style="width:100%; padding:6px; border:1px solid var(--border); border-radius:6px;"></td>' +
+      '<td><input type="text" value="' + (row.jabatanSekolah || '').replace(/"/g, '&quot;') + '" oninput="soSkstUbahBaris(' + i + ', \'jabatanSekolah\', this.value)" style="width:100%; padding:6px; border:1px solid var(--border); border-radius:6px;"></td>' +
+      '<td><button type="button" onclick="soSkstHapusBaris(' + i + ')" style="background:#fee2e2; color:#b91c1c; border:none; padding:6px 10px; border-radius:6px; cursor:pointer;">✕</button></td>' +
+    '</tr>';
+  }).join('');
+}
+
+function soSkstTambahBaris() {
+  soSkstLampiranData.push({ nama: '', jabatanPanitia: '', jabatanSekolah: '' });
+  soSkstRenderBaris();
+  soUpdatePreviewLive();
+}
+
+function soSkstUbahBaris(i, field, value) {
+  soSkstLampiranData[i][field] = value;
+  soUpdatePreviewLive();
+}
+
+function soSkstHapusBaris(i) {
+  soSkstLampiranData.splice(i, 1);
+  soSkstRenderBaris();
+  soUpdatePreviewLive();
 }
 
 function soAmbilDataSPS() {
@@ -3417,6 +3517,98 @@ function soRenderPreviewSE(p) {
   return '<html><head><meta charset="utf-8"></head><body style="font-family:Arial, sans-serif; font-size:12pt; color:#000; margin:0; padding:20mm; box-sizing:border-box;">' + body + '</body></html>';
 }
 
+function soAmbilDataSKST() {
+  return {
+    tipeDokumen: document.getElementById('soSkstTipe').value,
+    nomorSurat: document.getElementById('soSkstNomor').value,
+    tanggalSurat: document.getElementById('soSkstTanggalSurat').value,
+    tentang: document.getElementById('soSkstTentang').value,
+    menimbang: document.getElementById('soSkstMenimbang').value,
+    mengingat: document.getElementById('soSkstMengingat').value,
+    diktum: document.getElementById('soSkstDiktum').value,
+    lampiran: JSON.stringify(soSkstLampiranData),
+    dibuatOleh: sesiAktif.namaLengkap
+  };
+}
+
+function soRenderPreviewSKST(p) {
+  var LOGO_PEMPROV = 'https://raw.githubusercontent.com/smplpmmano-gmm/portal-sma-v1/main/logo-pemprov-malut.png';
+  var LOGO_TUTWURI = 'https://raw.githubusercontent.com/smplpmmano-gmm/portal-sma-v1/main/logo-tutwuri.png';
+  var KEPSEK_NAMA = 'Drs. La Besa La Taher';
+  var KEPSEK_NIP = '19680827 199601 1 001';
+  var tglSurat = soFormatTanggalIndoJS(p.tanggalSurat);
+  var isSK = p.tipeDokumen !== 'ST';
+  var judulDokumen = isSK ? 'KEPUTUSAN KEPALA SEKOLAH' : 'SURAT TUGAS KEPALA SEKOLAH';
+  var namaDiri = 'SMA NEGERI 30 HALMAHERA SELATAN';
+
+  var kop = '' +
+    '<table style="width:170mm; border:none; border-collapse:collapse; margin:0 0 5mm 0;"><tr>' +
+      '<td style="width:20mm; border:none; vertical-align:middle; text-align:left;"><img src="' + LOGO_PEMPROV + '" style="width:18mm;"></td>' +
+      '<td style="width:130mm; border:none; text-align:center; vertical-align:middle; font-family:Rockwell, Arial, sans-serif;">' +
+        '<p style="font-size:14pt; font-weight:bold; margin:0; line-height:1;">PEMERINTAH PROVINSI MALUKU UTARA</p>' +
+        '<p style="font-size:14pt; font-weight:bold; margin:0; line-height:1;">DINAS PENDIDIKAN DAN KEBUDAYAAN</p>' +
+        '<p style="font-size:14pt; font-weight:bold; margin:0; line-height:1;">SMA NEGERI 30 HALMAHERA SELATAN</p>' +
+        '<p style="font-size:9pt; font-weight:bold; margin:1mm 0 0 0; line-height:1;">Jln. Tuanane Desa Mano Kec. Obi Selatan Kode Pos 97792</p>' +
+      '</td>' +
+      '<td style="width:20mm; border:none; vertical-align:middle; text-align:right;"><img src="' + LOGO_TUTWURI + '" style="width:18mm;"></td>' +
+    '</tr><tr><td colspan="3" style="border:none; border-top:4pt solid #000; padding-top:1mm;"></td></tr></table>';
+
+  var menimbangList = (p.menimbang || '').split('\n').map(function(s) { return s.trim(); }).filter(function(s) { return s.length > 0; });
+  var mengingatList = (p.mengingat || '').split('\n').map(function(s) { return s.trim(); }).filter(function(s) { return s.length > 0; });
+  var diktumList = (p.diktum || '').split('\n').map(function(s) { return s.trim(); }).filter(function(s) { return s.length > 0; });
+  var hurufAbjad = ['a','b','c','d','e','f','g','h'];
+  var angkaRomawiKecil = function(n) { return n; };
+  var diktumLabel = ['PERTAMA','KEDUA','KETIGA','KEEMPAT','KELIMA','KEENAM','KETUJUH'];
+  var lampiran = [];
+  try { lampiran = JSON.parse(p.lampiran || '[]'); } catch (e) { lampiran = []; }
+
+  var menimbangHtml = menimbangList.length
+    ? '<table style="border:none; border-collapse:collapse; margin:0 0 3mm;">' + menimbangList.map(function(s, i) {
+        return '<tr><td style="border:none; width:18px; vertical-align:top;">' + (hurufAbjad[i] || (i + 1)) + '.</td><td style="border:none; text-align:justify; vertical-align:top;">' + s + '</td></tr>';
+      }).join('') + '</table>'
+    : '';
+  var mengingatHtml = mengingatList.length
+    ? '<table style="border:none; border-collapse:collapse; margin:0 0 3mm;">' + mengingatList.map(function(s, i) {
+        return '<tr><td style="border:none; width:18px; vertical-align:top;">' + (i + 1) + '.</td><td style="border:none; text-align:justify; vertical-align:top;">' + s + '</td></tr>';
+      }).join('') + '</table>'
+    : '';
+  var diktumHtml = diktumList.length
+    ? '<table style="border:none; border-collapse:collapse; margin:0 0 5mm;">' + diktumList.map(function(s, i) {
+        return '<tr><td style="border:none; width:70px; vertical-align:top;"><b>' + (diktumLabel[i] || ('DIKTUM ' + (i + 1))) + '</b> &nbsp;:</td><td style="border:none; text-align:justify; vertical-align:top;">' + s + '</td></tr>';
+      }).join('') + '</table>'
+    : '';
+  var lampiranHtml = lampiran.length
+    ? '<table style="width:100%; border-collapse:collapse; margin:5mm 0; font-size:11pt;" border="1">' +
+        '<tr><th style="padding:4px; border:1px solid #000;">No</th><th style="padding:4px; border:1px solid #000;">Nama</th><th style="padding:4px; border:1px solid #000;">Jabatan dalam Panitia/Tugas</th><th style="padding:4px; border:1px solid #000;">Jabatan di Sekolah</th></tr>' +
+        lampiran.map(function(r, i) {
+          return '<tr><td style="padding:4px; border:1px solid #000; text-align:center;">' + (i + 1) + '</td><td style="padding:4px; border:1px solid #000;">' + (r.nama || '') + '</td><td style="padding:4px; border:1px solid #000;">' + (r.jabatanPanitia || '') + '</td><td style="padding:4px; border:1px solid #000;">' + (r.jabatanSekolah || '') + '</td></tr>';
+        }).join('') +
+      '</table>'
+    : '';
+
+  var body = '' + kop +
+    '<p style="text-align:center; font-weight:bold; font-size:12pt; margin:0 0 1mm;">' + judulDokumen + '</p>' +
+    '<p style="text-align:center; font-size:12pt; margin:0 0 1mm;">NOMOR: ' + (p.nomorSurat || '...') + '</p>' +
+    '<p style="text-align:center; font-weight:bold; font-size:12pt; margin:0 0 5mm;">TENTANG<br>' + (p.tentang || '').toUpperCase() + '</p>' +
+    '<p style="text-align:center; font-weight:bold; font-size:12pt; margin:0 0 5mm;">KEPALA ' + namaDiri + '</p>' +
+    '<p style="margin:0 0 2mm;"><b>Menimbang</b></p>' + menimbangHtml +
+    '<p style="margin:0 0 2mm;"><b>Mengingat</b></p>' + mengingatHtml +
+    '<p style="text-align:center; font-weight:bold; margin:0 0 3mm;">MEMUTUSKAN:</p>' +
+    '<p style="margin:0 0 2mm;"><b>Menetapkan</b></p>' +
+    diktumHtml +
+    lampiranHtml +
+    '<table style="width:170mm; border:none; border-collapse:collapse; margin-top:8mm;"><tr>' +
+      '<td style="width:105mm; border:none;">&nbsp;</td>' +
+      '<td style="width:65mm; border:none; vertical-align:top;">' +
+        'Ditetapkan di Mano<br>Pada tanggal ' + tglSurat + '<br>Kepala Sekolah<br><br><br><br>' +
+        '<span style="font-weight:bold; text-decoration:underline;">' + KEPSEK_NAMA + '</span><br>' +
+        'NIP. ' + KEPSEK_NIP.replace(/ /g, '') +
+      '</td>' +
+    '</tr></table>';
+
+  return '<html><head><meta charset="utf-8"></head><body style="font-family:Rockwell, Arial, sans-serif; font-size:12pt; color:#000; margin:0; padding:20mm; box-sizing:border-box;">' + body + '</body></html>';
+}
+
 function soUpdatePreviewLive() {
   var jenis = document.getElementById('soJenisSurat').value;
   var html = '';
@@ -3427,6 +3619,7 @@ function soUpdatePreviewLive() {
   if (jenis === 'SU') html = soRenderPreviewSU(soAmbilDataSU());
   if (jenis === 'PANGGILAN_ORTU') html = soRenderPreviewPanggilanOrtu(soAmbilDataPanggilanOrtu());
   if (jenis === 'SE') html = soRenderPreviewSE(soAmbilDataSE());
+  if (jenis === 'SK_ST') html = soRenderPreviewSKST(soAmbilDataSKST());
   document.getElementById('soPreviewFrame').srcdoc = html;
 }
 
@@ -3440,9 +3633,11 @@ function soBuatSurat() {
   if (jenis === 'SU') data = soAmbilDataSU();
   if (jenis === 'PANGGILAN_ORTU') data = soAmbilDataPanggilanOrtu();
   if (jenis === 'SE') data = soAmbilDataSE();
-  var jenisTanpaNamaSiswa = ['SU', 'SE'];
+  if (jenis === 'SK_ST') data = soAmbilDataSKST();
+  var jenisTanpaNamaSiswa = ['SU', 'SE', 'SK_ST'];
   if (jenisTanpaNamaSiswa.indexOf(jenis) === -1 && !data.namaSiswa) { alert('Isi data surat dulu, minimal Nama Siswa'); return; }
   if (jenis === 'SE' && !data.perihal) { alert('Isi Perihal/Judul edaran dulu.'); return; }
+  if (jenis === 'SK_ST' && !data.tentang) { alert('Isi Tentang/Judul Kegiatan dulu.'); return; }
   document.getElementById('soMsg').textContent = 'Sedang membuat dokumen...';
   jsonpCall('surat_generate_' + jenis.toLowerCase(), data).then(function(res) {
     if (!res.success) { document.getElementById('soMsg').textContent = res.error || 'Gagal membuat surat'; return; }
@@ -3501,7 +3696,7 @@ soAktifkanAutocomplete('soLnNama', 'soLnNamaList', { ttl: 'soLnTtl' });
 soAktifkanAutocomplete('soSuNamaSiswa', 'soSuNamaSiswaList', {});
 soAktifkanAutocomplete('soPoNamaSiswa', 'soPoNamaSiswaList', { kelas: 'soPoKelas' });
 
-document.querySelectorAll('#soForm-SKS input, #soForm-SPS input, #soForm-MUTASI_TERIMA input, #soForm-LAINNYA input, #soForm-LAINNYA textarea, #soForm-SU input, #soForm-SU textarea, #soForm-PANGGILAN_ORTU input, #soForm-SE input, #soForm-SE select, #soForm-SE textarea').forEach(function(el) {
+document.querySelectorAll('#soForm-SKS input, #soForm-SPS input, #soForm-MUTASI_TERIMA input, #soForm-LAINNYA input, #soForm-LAINNYA textarea, #soForm-SU input, #soForm-SU textarea, #soForm-PANGGILAN_ORTU input, #soForm-SE input, #soForm-SE select, #soForm-SE textarea, #soForm-SK_ST input, #soForm-SK_ST select, #soForm-SK_ST textarea').forEach(function(el) {
   el.addEventListener('input', soUpdatePreviewLive);
   el.addEventListener('change', soUpdatePreviewLive);
 });
