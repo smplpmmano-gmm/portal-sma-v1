@@ -336,6 +336,23 @@
     .page-wrap{ padding:6px; }
     main{ padding:12px; }
   }
+/* ===== Modal popup (dipakai di antara lain: biodata siswa) ===== */
+.modal-overlay{
+  position:fixed; inset:0; background:rgba(27,42,74,0.55); display:none;
+  align-items:center; justify-content:center; z-index:1000; padding:16px;
+}
+.modal-overlay.show{ display:flex; }
+.modal-box{
+  background:#fff; border-radius:16px; max-width:720px; width:100%;
+  max-height:88vh; overflow-y:auto; padding:24px; box-shadow:0 24px 48px -12px rgba(27,42,74,0.35);
+}
+.modal-box h3{ margin:0 0 4px; color:var(--navy); }
+.modal-close{
+  position:absolute; top:14px; right:16px; background:none; border:none; font-size:22px;
+  color:var(--text-muted); cursor:pointer; line-height:1;
+}
+.modal-box-wrap{ position:relative; }
+@media (max-width:640px){ .modal-box{ padding:16px; max-height:92vh; } }
 </style>
 </head>
 <body>
@@ -570,7 +587,36 @@
         </div>
         <div class="feature-panel">
           <h3>Daftar Siswa</h3>
+          <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">Klik nama siswa untuk isi/edit biodata lengkap (dipakai di rapor).</p>
           <div class="table-wrap"><table class="data-table" id="tableSiswa"><thead><tr><th>NISN</th><th>Nama</th><th>Kelas</th><th>JK</th><th>Tahun Masuk</th></tr></thead><tbody><tr><td colspan="5" class="empty-state">Memuat...</td></tr></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- ============ MODAL: BIODATA LENGKAP SISWA ============ -->
+      <div class="modal-overlay" id="modalBiodataSiswa">
+        <div class="modal-box modal-box-wrap">
+          <button type="button" class="modal-close" onclick="document.getElementById('modalBiodataSiswa').classList.remove('show')">&times;</button>
+          <h3>Biodata Lengkap — <span id="biodataNamaSiswa"></span></h3>
+          <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:16px;">NISN: <span id="biodataNisnSiswa"></span></p>
+          <form id="formBiodataSiswa">
+            <input type="hidden" name="nisn">
+            <div class="form-grid">
+              <div class="form-group"><label>NIS / NIPD</label><input type="text" name="nis"></div>
+              <div class="form-group"><label>Tempat Lahir</label><input type="text" name="tempatLahir"></div>
+              <div class="form-group"><label>Tanggal Lahir</label><input type="text" name="tanggalLahir" placeholder="DD/MM/YYYY"></div>
+              <div class="form-group"><label>Agama</label><input type="text" name="agama" placeholder="cth. Islam"></div>
+              <div class="form-group" style="grid-column:1/-1;"><label>Asal Sekolah (Pendidikan Sebelumnya)</label><input type="text" name="asalSekolah"></div>
+              <div class="form-group" style="grid-column:1/-1;"><label>Alamat</label><input type="text" name="alamat"></div>
+              <div class="form-group"><label>Nama Ayah</label><input type="text" name="namaAyah"></div>
+              <div class="form-group"><label>Pekerjaan Ayah</label><input type="text" name="pekerjaanAyah" placeholder="Nelayan / Petani / -"></div>
+              <div class="form-group"><label>Nama Ibu</label><input type="text" name="namaIbu"></div>
+              <div class="form-group"><label>Pekerjaan Ibu</label><input type="text" name="pekerjaanIbu" placeholder="Ibu Rumah Tangga / -"></div>
+              <div class="form-group"><label>Nama Wali (jika ada)</label><input type="text" name="namaWali"></div>
+              <div class="form-group"><label>Pekerjaan Wali</label><input type="text" name="pekerjaanWali"></div>
+            </div>
+            <button type="submit" class="btn-primary">Simpan Biodata</button>
+            <div class="form-msg" id="msgBiodataSiswa"></div>
+          </form>
         </div>
       </div>
 
@@ -1005,17 +1051,72 @@ document.getElementById('formAkun').addEventListener('submit', async (e) => {
 // =====================================================
 // KESISWAAN
 // =====================================================
+let daftarSiswaBiodata = [];
 async function muatSiswa() {
   const tbody = document.querySelector('#tableSiswa tbody');
   tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Memuat...</td></tr>';
   try {
     const hasil = await jsonpCall('siswa_list');
     if (!hasil.success || !hasil.data.length) { tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Belum ada data siswa</td></tr>'; return; }
+    daftarSiswaBiodata = hasil.data;
     tbody.innerHTML = hasil.data.map(s => `
-      <tr><td>${esc(s.NISN)}</td><td>${esc(s.Nama)}</td><td>${esc(s.Kelas)}</td><td>${esc(s.JenisKelamin)}</td><td>${esc(s.TahunMasuk)}</td></tr>
+      <tr>
+        <td>${esc(s.NISN)}</td>
+        <td><a href="#" class="link-biodata-siswa" data-nisn="${esc(s.NISN)}" style="color:var(--navy); font-weight:600; text-decoration:underline; cursor:pointer;">${esc(s.Nama)}</a></td>
+        <td>${esc(s.Kelas)}</td><td>${esc(s.JenisKelamin)}</td><td>${esc(s.TahunMasuk)}</td>
+      </tr>
     `).join('');
+    document.querySelectorAll('.link-biodata-siswa').forEach(a => {
+      a.addEventListener('click', function(e) {
+        e.preventDefault();
+        bukaBiodataSiswa(this.dataset.nisn);
+      });
+    });
   } catch (e) { tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Gagal memuat data</td></tr>'; }
 }
+
+function bukaBiodataSiswa(nisn) {
+  const s = daftarSiswaBiodata.find(x => String(x.NISN) === String(nisn));
+  if (!s) return;
+  const form = document.getElementById('formBiodataSiswa');
+  form.reset();
+  form.nisn.value = s.NISN;
+  form.nis.value = s.NIS || '';
+  form.tempatLahir.value = s.TempatLahir || '';
+  form.tanggalLahir.value = s.TanggalLahir || '';
+  form.agama.value = s.Agama || '';
+  form.asalSekolah.value = s.AsalSekolah || '';
+  form.alamat.value = s.Alamat || '';
+  form.namaAyah.value = s.NamaAyah || '';
+  form.pekerjaanAyah.value = s.PekerjaanAyah || '';
+  form.namaIbu.value = s.NamaIbu || '';
+  form.pekerjaanIbu.value = s.PekerjaanIbu || '';
+  form.namaWali.value = s.NamaWali || '';
+  form.pekerjaanWali.value = s.PekerjaanWali || '';
+  document.getElementById('biodataNamaSiswa').textContent = s.Nama;
+  document.getElementById('biodataNisnSiswa').textContent = s.NISN;
+  document.getElementById('msgBiodataSiswa').textContent = '';
+  document.getElementById('modalBiodataSiswa').classList.add('show');
+}
+
+document.getElementById('modalBiodataSiswa').addEventListener('click', function(e) {
+  if (e.target === this) this.classList.remove('show');
+});
+
+document.getElementById('formBiodataSiswa').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const btn = form.querySelector('button[type=submit]');
+  const msg = document.getElementById('msgBiodataSiswa');
+  const data = Object.fromEntries(new FormData(form).entries());
+  btn.disabled = true; msg.textContent = ''; msg.className = 'form-msg';
+  try {
+    const hasil = await jsonpCall('siswa_biodata_save', data);
+    msg.textContent = hasil.success ? hasil.message : hasil.error;
+    msg.className = 'form-msg ' + (hasil.success ? 'success' : 'error');
+  } catch (err) { msg.textContent = 'Gagal terhubung ke server'; msg.className = 'form-msg error'; }
+  btn.disabled = false;
+});
 document.getElementById('formSiswa').addEventListener('submit', async (e) => {
   e.preventDefault();
   const form = e.target;
