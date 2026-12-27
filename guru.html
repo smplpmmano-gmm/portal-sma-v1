@@ -824,6 +824,7 @@
         <div class="feature-panel">
           <h3>Presensi Hari Ini</h3>
           <form id="formPresensiDiri">
+            <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:12px;">Absen <b>Hadir</b> hanya dibuka pukul 06.30–08.00 WIT. Sakit/Izin bisa kapan saja. Kalau terlambat, minta Tendik mencatatkan.</div>
             <div class="form-grid">
               <div class="form-group"><label>Tanggal</label><input type="date" name="tanggal" id="tanggalPresensiDiri" readonly required style="pointer-events:none; background:#f3f4f6;"></div>
               <div class="form-group"><label>Status</label>
@@ -834,8 +835,6 @@
               </div>
             </div>
             <button type="submit" class="btn-primary">Simpan Presensi</button>
-            <button type="button" class="btn-secondary" onclick="cekLokasiSaya()" style="margin-left:8px; padding:10px 16px; border:1.5px solid #1B2A4A; border-radius:10px; background:#fff; color:#1B2A4A; font-weight:600; cursor:pointer;">Cek Lokasi Saya</button>
-            <div id="infoLokasiSaya" style="margin-top:10px; font-size:13px;"></div>
             <div class="form-msg" id="msgPresensiDiri"></div>
           </form>
         </div>
@@ -1664,17 +1663,6 @@ document.getElementById('formPresensiDiri').addEventListener('submit', async (e)
   data.nip = SESI.refID;
   btn.disabled = true; msg.textContent = ''; msg.className = 'form-msg';
   try {
-    if (data.status === 'Hadir') {
-      msg.textContent = 'Mendeteksi lokasi...';
-      try {
-        const pos = await new Promise((ok, gagal) => {
-          if (!navigator.geolocation) return gagal(new Error('x'));
-          navigator.geolocation.getCurrentPosition(ok, gagal, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
-        });
-        data.lat = pos.coords.latitude; data.lng = pos.coords.longitude;
-      } catch (e) { /* server yang memutuskan: jika radius aktif, absen ditolak */ }
-      msg.textContent = '';
-    }
     const hasil = await jsonpCall('presensiDiri_input', data);
     msg.textContent = hasil.success ? hasil.message : hasil.error;
     msg.className = 'form-msg ' + (hasil.success ? 'success' : 'error');
@@ -2414,20 +2402,6 @@ document.getElementById('btnSimpanIstirahat').addEventListener('click', async fu
   }
 });
 
-function cekLokasiSaya() {
-  const el = document.getElementById('infoLokasiSaya');
-  el.style.color = ''; el.textContent = 'Membaca lokasi, mohon tunggu sampai 20 detik...';
-  if (!navigator.geolocation) { el.textContent = 'Browser ini tidak mendukung lokasi.'; return; }
-  navigator.geolocation.getCurrentPosition(function(pos) {
-    const c = pos.coords;
-    el.style.color = '#1b7a3d';
-    el.innerHTML = 'Lokasi terbaca: <b>' + c.latitude.toFixed(6) + ', ' + c.longitude.toFixed(6) + '</b><br>Ketelitian: sekitar <b>' + Math.round(c.accuracy) + ' m</b>' +
-      (c.accuracy > 100 ? '<br><span style="color:#b3261e;">Ketelitian kurang baik. Keluar ke tempat terbuka dan tunggu beberapa saat, lalu cek lagi.</span>' : '');
-  }, function(err) {
-    el.style.color = '#b3261e';
-    el.textContent = err.code === 1 ? 'Izin lokasi ditolak. Izinkan akses lokasi untuk situs ini.' : 'Lokasi belum bisa dibaca. Aktifkan lokasi HP dan coba di tempat terbuka.';
-  }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
-}
 </script>
 </body>
 </html>
