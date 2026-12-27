@@ -2008,6 +2008,7 @@ function muatProgrambk() {
 function bukaFormProgrambk() {
   document.getElementById('formProgrambk').reset();
   document.getElementById('programbkId').value = '';
+  document.getElementById('programbkSemester').value = (new Date().getMonth() + 1 >= 7) ? 'Ganjil' : 'Genap';
   document.getElementById('judulModalProgrambk').innerText = 'Program BK Baru';
   document.getElementById('modalProgrambk').style.display = 'flex';
 }
@@ -2871,6 +2872,15 @@ async function simpanPresensiDiri(e) {
   } catch (err) { msg.textContent = 'Gagal terhubung ke server'; msg.style.color = '#b3261e'; }
   btn.disabled = false;
 }
+
+
+// Semester aktif otomatis: Juli-Desember = Ganjil, Januari-Juni = Genap
+(function() {
+  const bln = new Date().getMonth() + 1; // 1-12
+  const smstrOtomatis = (bln >= 7) ? 'Ganjil' : 'Genap';
+  const el = document.getElementById('programbkSemester');
+  if (el) el.value = smstrOtomatis;
+})();
 
 </script>
 </body>
