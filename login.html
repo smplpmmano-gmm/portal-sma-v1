@@ -146,6 +146,7 @@
           </button>
         </div>
         <p class="text-xs text-gray-400 -mt-2" id="infoSiswaNisn" style="display:none;">Untuk Siswa, cukup masukkan NISN. Password otomatis sama dengan NISN.</p>
+        <p class="text-xs text-gray-400 -mt-2" id="infoOrtuNisn" style="display:none;">Untuk Orang Tua, masukkan NISN anak diikuti "ortu" (contoh: 0103498222ortu).</p>
         <div class="text-right -mt-2"><a href="#" onclick="event.preventDefault(); tampilkanLupaPassword();" class="text-xs font-medium text-blue-600 hover:underline">Lupa Password?</a></div>
         <button type="submit" id="btnLogin" class="btn-login w-full font-semibold py-3.5 rounded-xl flex items-center justify-center gap-2 mt-1">
           <i class="fa-solid fa-right-to-bracket text-sm" id="btnIcon"></i>
@@ -235,9 +236,11 @@
       document.getElementById('selectedRole').value = btn.dataset.role;
 
       const isSiswa = btn.dataset.role === 'Siswa';
-      document.getElementById('passwordField').style.display = isSiswa ? 'none' : 'flex';
+      const isOrtu = btn.dataset.role === 'OrangTua';
+      document.getElementById('passwordField').style.display = (isSiswa || isOrtu) ? 'none' : 'flex';
       document.getElementById('infoSiswaNisn').style.display = isSiswa ? 'block' : 'none';
-      document.getElementById('usernameInput').placeholder = isSiswa ? 'NISN' : 'Username';
+      document.getElementById('infoOrtuNisn').style.display = isOrtu ? 'block' : 'none';
+      document.getElementById('usernameInput').placeholder = isSiswa ? 'NISN' : (isOrtu ? 'NISN anak + ortu' : 'Username');
     });
   });
 </script>
@@ -284,7 +287,7 @@
   async function prosesLogin() {
     const selectedRole = document.getElementById('selectedRole').value;
     const username = document.getElementById('usernameInput').value.trim();
-    const password = selectedRole === 'Siswa' ? username : document.getElementById('passwordInput').value;
+    const password = (selectedRole === 'Siswa' || selectedRole === 'OrangTua') ? username : document.getElementById('passwordInput').value;
     const btn = document.getElementById('btnLogin');
     const btnText = document.getElementById('btnText');
     const btnIcon = document.getElementById('btnIcon');
