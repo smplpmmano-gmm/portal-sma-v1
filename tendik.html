@@ -545,7 +545,10 @@
       <div id="menu-presensiGuruStaf" class="menu-section">
   <div class="page-header">
     <h2>Rekap Presensi Guru & Staf</h2>
-    <button onclick="bukaFormPresensiStaf()" style="background:var(--mustard); color:var(--navy); border:none; padding:10px 18px; border-radius:10px; font-weight:600; cursor:pointer;">+ Catat Presensi</button>
+    <div style="display:flex; gap:10px;">
+      <button onclick="bukaFormAbsenGuru()" style="background:var(--navy); color:#fff; border:none; padding:10px 18px; border-radius:10px; font-weight:600; cursor:pointer;">+ Catat Absen Guru (Lupa Absen)</button>
+      <button onclick="bukaFormPresensiStaf()" style="background:var(--mustard); color:var(--navy); border:none; padding:10px 18px; border-radius:10px; font-weight:600; cursor:pointer;">+ Catat Presensi</button>
+    </div>
   </div>
   <div class="filter-bar" style="display:flex; gap:10px; margin-bottom:16px;">
     <input type="date" id="filterDariPresensiStaf" onchange="muatPresensiStaf()" style="padding:8px 12px; border-radius:10px; border:1px solid var(--border);">
@@ -559,6 +562,17 @@
       </tr>
     </thead>
     <tbody id="tabelPresensiStaf"></tbody>
+  </table>
+
+  <h3 style="margin:28px 0 10px; color:var(--navy);">Absen Guru (dari aplikasi)</h3>
+  <table style="width:100%; border-collapse:collapse;">
+    <thead>
+      <tr style="text-align:left; border-bottom:2px solid var(--border); font-size:12.5px; color:var(--text-muted);">
+        <th style="padding:10px 8px;">Tanggal</th><th style="padding:10px 8px;">Nama Guru</th>
+        <th style="padding:10px 8px;">Status</th><th style="padding:10px 8px;">Dicatat oleh</th>
+      </tr>
+    </thead>
+    <tbody id="tabelAbsenGuru"></tbody>
   </table>
 </div>
 
@@ -1402,6 +1416,27 @@ Keputusan ini berlaku sejak tanggal ditetapkan, dengan ketentuan apabila di kemu
       <textarea id="sksKeterangan" style="width:100%; padding:8px; margin:4px 0 10px; border:1px solid var(--border); border-radius:8px;"></textarea>
       <div style="display:flex; gap:10px; margin-top:16px;">
         <button type="button" onclick="tutupModal('modalSuratKetSiswa')" style="flex:1; padding:10px; border-radius:10px; border:1px solid var(--border); background:#fff; cursor:pointer;">Batal</button>
+        <button type="submit" style="flex:1; padding:10px; border-radius:10px; border:none; background:var(--mustard); color:var(--navy); font-weight:600; cursor:pointer;">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Absen Guru (Tendik mencatatkan guru yang lupa absen) -->
+<div id="modalAbsenGuru" class="modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:70; align-items:center; justify-content:center;">
+  <div class="modal-content" style="background:#fff; border-radius:16px; padding:24px; width:420px; max-height:85vh; overflow-y:auto;">
+    <h3 style="margin-bottom:16px; color:var(--navy);">Catat Absen Guru (Lupa Absen)</h3>
+    <form id="formAbsenGuru" onsubmit="simpanAbsenGuru(event)">
+      <label>Tanggal</label>
+      <input type="date" id="agTanggal" required style="width:100%; padding:8px; margin:4px 0 10px; border:1px solid var(--border); border-radius:8px;">
+      <label>Nama Guru</label>
+      <select id="agNip" required style="width:100%; padding:8px; margin:4px 0 10px; border:1px solid var(--border); border-radius:8px;"></select>
+      <label>Status</label>
+      <select id="agStatus" required style="width:100%; padding:8px; margin:4px 0 10px; border:1px solid var(--border); border-radius:8px;">
+        <option>Hadir</option><option>Sakit</option><option>Izin</option><option>Alpa</option>
+      </select>
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button type="button" onclick="tutupModal('modalAbsenGuru')" style="flex:1; padding:10px; border-radius:10px; border:1px solid var(--border); background:#fff; cursor:pointer;">Batal</button>
         <button type="submit" style="flex:1; padding:10px; border-radius:10px; border:none; background:var(--mustard); color:var(--navy); font-weight:600; cursor:pointer;">Simpan</button>
       </div>
     </form>
@@ -2256,6 +2291,7 @@ function hapusSuratKetSiswa(id) {
 
 // ===== REKAP PRESENSI GURU & STAF =====
 function muatPresensiStaf() {
+  muatAbsenGuru();
   jsonpCall('presensistaf_list', {
     dari: document.getElementById('filterDariPresensiStaf').value,
     sampai: document.getElementById('filterSampaiPresensiStaf').value
@@ -2273,6 +2309,44 @@ function muatPresensiStaf() {
         '<td style="padding:8px;"><button onclick="editPresensiStaf(\'' + row.ID + '\')">Edit</button> <button onclick="hapusPresensiStaf(\'' + row.ID + '\')">Hapus</button></td>' +
         '</tr>';
     });
+  });
+}
+function muatAbsenGuru() {
+  jsonpCall('presensiGuru_semua', {
+    dari: document.getElementById('filterDariPresensiStaf').value,
+    sampai: document.getElementById('filterSampaiPresensiStaf').value
+  }).then(function(res) {
+    var tbody = document.getElementById('tabelAbsenGuru');
+    tbody.innerHTML = '';
+    if (!res.success || !res.data.length) { tbody.innerHTML = '<tr><td colspan="4" style="padding:12px; color:var(--text-muted);">Belum ada data.</td></tr>'; return; }
+    res.data.forEach(function(row) {
+      tbody.innerHTML += '<tr><td style="padding:8px;">' + formatTgl(row.Tanggal) + '</td><td style="padding:8px;">' + row.Nama +
+        '</td><td style="padding:8px;">' + row.Status + '</td><td style="padding:8px;">' + row.DicatatOleh + '</td></tr>';
+    });
+  });
+}
+function bukaFormAbsenGuru() {
+  document.getElementById('formAbsenGuru').reset();
+  var d = new Date();
+  document.getElementById('agTanggal').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  var sel = document.getElementById('agNip');
+  sel.innerHTML = '<option value="">Memuat...</option>';
+  jsonpCall('guru_list', {}).then(function(res) {
+    sel.innerHTML = '<option value="">Pilih guru</option>' + (res.data || []).map(function(g) {
+      return '<option value="' + g.NIP + '">' + g.Nama + '</option>';
+    }).join('');
+  });
+  document.getElementById('modalAbsenGuru').style.display = 'flex';
+}
+function simpanAbsenGuru(event) {
+  event.preventDefault();
+  jsonpCall('presensiGuru_tendikCatat', {
+    nip: document.getElementById('agNip').value,
+    tanggal: document.getElementById('agTanggal').value,
+    status: document.getElementById('agStatus').value
+  }).then(function(res) {
+    if (!res.success) { alert(res.error || 'Gagal menyimpan'); return; }
+    tutupModal('modalAbsenGuru'); muatAbsenGuru();
   });
 }
 function bukaFormPresensiStaf() {

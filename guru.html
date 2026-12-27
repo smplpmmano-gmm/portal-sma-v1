@@ -836,7 +836,7 @@
         </div>
         <div class="feature-panel">
           <h3>Riwayat Presensi Saya</h3>
-          <div class="table-wrap"><table class="data-table" id="tablePresensiDiri"><thead><tr><th>Tanggal</th><th>Status</th></tr></thead><tbody><tr><td colspan="2" class="empty-state">Memuat...</td></tr></tbody></table></div>
+          <div class="table-wrap"><table class="data-table" id="tablePresensiDiri"><thead><tr><th>Tanggal</th><th>Status</th><th>Dicatat oleh</th></tr></thead><tbody><tr><td colspan="3" class="empty-state">Memuat...</td></tr></tbody></table></div>
         </div>
       </div>
 
@@ -1620,11 +1620,11 @@ function isiTanggalPresensiHariIni() {
 async function muatPresensiDiri() {
   isiTanggalPresensiHariIni();
   const tbody = document.querySelector('#tablePresensiDiri tbody');
-  tbody.innerHTML = '<tr><td colspan="2" class="empty-state">Memuat...</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="3" class="empty-state">Memuat...</td></tr>';
   try {
     const hasil = await jsonpCall('presensiDiri_rekap', { nip: SESI.refID });
-    if (!hasil.success || !hasil.data.length) { tbody.innerHTML = '<tr><td colspan="2" class="empty-state">Belum ada presensi</td></tr>'; return; }
-    tbody.innerHTML = hasil.data.map(p => `<tr><td>${p.Tanggal}</td><td><span class="badge">${esc(p.Status)}</span></td></tr>`).join('');
+    if (!hasil.success || !hasil.data.length) { tbody.innerHTML = '<tr><td colspan="3" class="empty-state">Belum ada presensi</td></tr>'; return; }
+    tbody.innerHTML = hasil.data.slice().reverse().map(p => `<tr><td>${p.Tanggal}</td><td><span class="badge">${esc(p.Status)}</span></td><td>${esc(p.DicatatOleh || 'Sendiri')}</td></tr>`).join('');
   } catch (e) { tbody.innerHTML = '<tr><td colspan="2" class="empty-state">Gagal memuat data</td></tr>'; }
 }
 document.getElementById('formPresensiDiri').addEventListener('submit', async (e) => {
