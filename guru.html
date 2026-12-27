@@ -560,7 +560,7 @@
             <div class="form-group"><label>Kelas</label>
               <select id="nilaiKelas"><option value="">Pilih kelas</option></select>
             </div>
-            <div class="form-group"><label>Mata Pelajaran</label><input type="text" id="nilaiMapel" placeholder="cth. Matematika"></div>
+            <div class="form-group"><label>Mata Pelajaran</label><select id="nilaiMapel"><option value="">Pilih kelas dulu</option></select></div>
             <div class="form-group"><label>Semester</label>
               <select id="nilaiSemester"><option value="Ganjil">Ganjil</option><option value="Genap">Genap</option></select>
             </div>
@@ -1278,11 +1278,23 @@ document.getElementById('btnSimpanAbsensiKelas').addEventListener('click', async
   btn.disabled = false;
 });
 
+let nilaiJadwalGuru = [];
+function isiMapelNilai() {
+  const kelas = document.getElementById('nilaiKelas').value;
+  const sel = document.getElementById('nilaiMapel');
+  if (!kelas) { sel.innerHTML = '<option value="">Pilih kelas dulu</option>'; return; }
+  const daftar = [...new Set(nilaiJadwalGuru.filter(j => j.Kelas === kelas).map(j => j.Mapel))];
+  sel.innerHTML = (daftar.length === 1 ? '' : '<option value="">Pilih mapel</option>') +
+    daftar.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+}
+document.getElementById('nilaiKelas').addEventListener('change', isiMapelNilai);
 async function muatNilai() {
   const selectKelas = document.getElementById('nilaiKelas');
   try {
     const hasilJadwal = await jsonpCall('jadwal_mengajar', { nip: SESI.refID });
     if (hasilJadwal.success) {
+      nilaiJadwalGuru = hasilJadwal.data;
+      setTimeout(isiMapelNilai, 0);
       const kelasUnik = [...new Set(hasilJadwal.data.map(j => j.Kelas))];
       selectKelas.innerHTML = '<option value="">Pilih kelas</option>' +
         kelasUnik.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
@@ -1371,14 +1383,14 @@ document.getElementById('btnLihatCapaianTP').addEventListener('click', async () 
 
 document.getElementById('btnTampilkanNilai').addEventListener('click', async () => {
   const kelas = document.getElementById('nilaiKelas').value;
-  const mapel = document.getElementById('nilaiMapel').value.trim();
+  const mapel = document.getElementById('nilaiMapel').value;
   const komponen = document.getElementById('nilaiKomponen').value;
   const wrap = document.getElementById('nilaiDaftarWrap');
   const tbody = document.querySelector('#tableNilaiInput tbody');
   const msg = document.getElementById('msgNilai');
   msg.textContent = '';
 
-  if (!kelas || !mapel) { msg.textContent = 'Pilih kelas dan isi mata pelajaran dulu'; msg.className = 'form-msg error'; return; }
+  if (!kelas || !mapel) { msg.textContent = 'Pilih kelas dan mata pelajaran dulu'; msg.className = 'form-msg error'; return; }
 
   document.getElementById('thKomponenNilai').textContent = 'Nilai ' + komponen;
   wrap.style.display = 'block';
@@ -1402,13 +1414,13 @@ document.getElementById('btnTampilkanNilai').addEventListener('click', async () 
 });
 
 document.getElementById('btnSimpanNilaiKelas').addEventListener('click', async () => {
-  const mapel = document.getElementById('nilaiMapel').value.trim();
+  const mapel = document.getElementById('nilaiMapel').value;
   const semester = document.getElementById('nilaiSemester').value;
   const komponen = document.getElementById('nilaiKomponen').value;
   const msg = document.getElementById('msgNilai');
   const btn = document.getElementById('btnSimpanNilaiKelas');
 
-  if (!mapel) { msg.textContent = 'Isi Mata Pelajaran dulu'; msg.className = 'form-msg error'; return; }
+  if (!mapel) { msg.textContent = 'Pilih Mata Pelajaran dulu'; msg.className = 'form-msg error'; return; }
 
   const baris = document.querySelectorAll('#tableNilaiInput tbody tr[data-nisn]');
   if (!baris.length) { msg.textContent = 'Tidak ada siswa untuk disimpan'; msg.className = 'form-msg error'; return; }
