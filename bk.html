@@ -927,9 +927,9 @@
           <h3 style="margin-bottom:12px; color:var(--navy);">Presensi Hari Ini</h3>
           <form id="formPresensiDiri" onsubmit="simpanPresensiDiri(event)">
             <label style="display:block; font-size:12.5px; color:var(--text-muted);">Tanggal</label>
-            <input type="date" id="tanggalPresensiDiri" readonly style="pointer-events:none; background:#f3f4f6; padding:8px; margin:4px 0 10px; border:1px solid var(--border); border-radius:8px; width:220px;">
+            <input type="date" id="tanggalPresensiDiri" readonly style="pointer-events:none; background:#f3f4f6; padding:10px 12px; margin:4px 0 12px; border:1px solid var(--border); border-radius:10px; width:100%; box-sizing:border-box; display:block;">
             <label style="display:block; font-size:12.5px; color:var(--text-muted);">Status</label>
-            <select id="statusPresensiDiri" required style="padding:8px; margin:4px 0 12px; border:1px solid var(--border); border-radius:8px; width:220px; display:block;">
+            <select id="statusPresensiDiri" required style="padding:10px 12px; margin:4px 0 14px; border:1px solid var(--border); border-radius:10px; width:100%; box-sizing:border-box; display:block;">
               <option value="">Pilih status</option><option>Hadir</option><option>Sakit</option><option>Izin</option>
             </select>
             <button type="submit" class="btn-primary" style="background:var(--navy); color:#fff; border:none; padding:10px 18px; border-radius:10px; font-weight:600; cursor:pointer;">Simpan Presensi</button>
@@ -937,12 +937,14 @@
           </form>
         </div>
         <h3 style="margin-bottom:8px; color:var(--navy);">Riwayat Presensi Saya</h3>
-        <table class="data-table" style="width:100%; border-collapse:collapse;">
-          <thead><tr style="text-align:left; border-bottom:2px solid var(--border); font-size:12.5px; color:var(--text-muted);">
-            <th style="padding:10px 8px;">Tanggal</th><th style="padding:10px 8px;">Status</th><th style="padding:10px 8px;">Dicatat oleh</th>
+        <div style="background:#fff; border-radius:14px; border:1px solid var(--border); overflow-x:auto;">
+        <table class="data-table" style="display:table; width:100%; min-width:100%; border-collapse:collapse; white-space:normal;">
+          <thead><tr style="text-align:left; border-bottom:2px solid var(--border); font-size:12.5px; color:var(--text-muted); background:var(--cream);">
+            <th style="padding:12px 14px; width:34%;">Tanggal</th><th style="padding:12px 14px; width:30%;">Status</th><th style="padding:12px 14px;">Dicatat oleh</th>
           </tr></thead>
-          <tbody id="tabelPresensiDiri"><tr><td colspan="3" style="padding:8px;">Memuat...</td></tr></tbody>
+          <tbody id="tabelPresensiDiri"><tr><td colspan="3" style="padding:12px 14px;">Memuat...</td></tr></tbody>
         </table>
+        </div>
       </div>
 
       <!-- Modal Form Sesi Angket -->
@@ -2848,7 +2850,7 @@ async function muatPresensiDiri() {
   tbody.innerHTML = '<tr><td colspan="3" style="padding:8px;">Memuat...</td></tr>';
   try {
     const hasil = await jsonpCall('presensiDiri_rekap', { nip: sesiAktif.refID });
-    if (!hasil.success || !hasil.data.length) { tbody.innerHTML = '<tr><td colspan="3" style="padding:8px;">Belum ada presensi</td></tr>'; return; }
+    if (!hasil.success || !hasil.data.length) { tbody.innerHTML = '<tr><td colspan="3" style="padding:12px 14px;">Belum ada presensi</td></tr>'; return; }
     tbody.innerHTML = hasil.data.slice().reverse().map(function(p) {
       return '<tr><td style="padding:8px;">' + escPD(p.Tanggal) + '</td><td style="padding:8px;">' + escPD(p.Status) + '</td><td style="padding:8px;">' + escPD(p.DicatatOleh || 'Sendiri') + '</td></tr>';
     }).join('');
