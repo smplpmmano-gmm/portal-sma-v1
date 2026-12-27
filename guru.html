@@ -834,6 +834,8 @@
               </div>
             </div>
             <button type="submit" class="btn-primary">Simpan Presensi</button>
+            <button type="button" class="btn-secondary" onclick="cekLokasiSaya()" style="margin-left:8px; padding:10px 16px; border:1.5px solid #1B2A4A; border-radius:10px; background:#fff; color:#1B2A4A; font-weight:600; cursor:pointer;">Cek Lokasi Saya</button>
+            <div id="infoLokasiSaya" style="margin-top:10px; font-size:13px;"></div>
             <div class="form-msg" id="msgPresensiDiri"></div>
           </form>
         </div>
@@ -2411,6 +2413,21 @@ document.getElementById('btnSimpanIstirahat').addEventListener('click', async fu
     msg.textContent = 'Gagal terhubung ke server.';
   }
 });
+
+function cekLokasiSaya() {
+  const el = document.getElementById('infoLokasiSaya');
+  el.style.color = ''; el.textContent = 'Membaca lokasi, mohon tunggu sampai 20 detik...';
+  if (!navigator.geolocation) { el.textContent = 'Browser ini tidak mendukung lokasi.'; return; }
+  navigator.geolocation.getCurrentPosition(function(pos) {
+    const c = pos.coords;
+    el.style.color = '#1b7a3d';
+    el.innerHTML = 'Lokasi terbaca: <b>' + c.latitude.toFixed(6) + ', ' + c.longitude.toFixed(6) + '</b><br>Ketelitian: sekitar <b>' + Math.round(c.accuracy) + ' m</b>' +
+      (c.accuracy > 100 ? '<br><span style="color:#b3261e;">Ketelitian kurang baik. Keluar ke tempat terbuka dan tunggu beberapa saat, lalu cek lagi.</span>' : '');
+  }, function(err) {
+    el.style.color = '#b3261e';
+    el.textContent = err.code === 1 ? 'Izin lokasi ditolak. Izinkan akses lokasi untuk situs ini.' : 'Lokasi belum bisa dibaca. Aktifkan lokasi HP dan coba di tempat terbuka.';
+  }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+}
 </script>
 </body>
 </html>
