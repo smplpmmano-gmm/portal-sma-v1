@@ -51,6 +51,7 @@
     color:rgba(255,255,255,0.8); text-decoration:none;
     transition:background .15s ease; cursor:pointer;
   }
+  .nav-grup{ font-size:10.5px; font-weight:700; letter-spacing:.08em; color:rgba(255,255,255,0.45); text-transform:uppercase; padding:14px 12px 4px; }
   .nav-item:hover{ background:rgba(255,255,255,0.08); }
   .nav-item.active{ background:var(--mustard); color:var(--navy); font-weight:600; }
   .nav-item svg{ flex-shrink:0; }
@@ -271,53 +272,34 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
           <span class="nav-label">Beranda</span>
         </a>
+        <div class="nav-grup">Harian</div>
         <a class="nav-item" href="#" data-menu="agendaSurat" onclick="tampilkanMenu('agendaSurat'); return false;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v3"/><path d="M3 8l9 6 9-6"/><rect x="3" y="8" width="18" height="11" rx="2"/></svg>
           <span class="nav-label">Agenda Surat Masuk/Keluar</span>
-        </a>
-        <a class="nav-item" href="#" data-menu="arsipSurat" onclick="tampilkanMenu('arsipSurat'); return false;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
-          <span class="nav-label">Arsip Surat</span>
-        </a>
-        <a class="nav-item" href="#" data-menu="suratKetSiswa" onclick="tampilkanMenu('suratKetSiswa'); return false;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg>
-          <span class="nav-label">Surat Keterangan Siswa</span>
-        </a>
-        <a class="nav-item" href="#" data-menu="presensiGuruStaf" onclick="tampilkanMenu('presensiGuruStaf'); return false;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          <span class="nav-label">Rekap Presensi Guru & Staf</span>
-        </a>
-        <a class="nav-item" href="#" data-menu="inventaris" onclick="tampilkanMenu('inventaris'); return false;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8L12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
-          <span class="nav-label">Data Inventaris</span>
         </a>
         <a class="nav-item" href="#" data-menu="bukuTamu" onclick="tampilkanMenu('bukuTamu'); return false;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="M9 7h6M9 11h6"/></svg>
           <span class="nav-label">Buku Tamu</span>
         </a>
-        <a class="nav-item" href="#" data-menu="skSuratKeputusan" onclick="tampilkanMenu('skSuratKeputusan'); return false;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><circle cx="12" cy="15" r="3"/></svg>
-          <span class="nav-label">SK & Surat Keputusan</span>
-        </a>
-        <a class="nav-item" href="#" data-menu="mutasiSiswa" onclick="tampilkanMenu('mutasiSiswa'); return false;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 8l4 4-4 4M3 12h18"/></svg>
-          <span class="nav-label">Rekap Mutasi Siswa</span>
+        <a class="nav-item" href="#" data-menu="suratKetSiswa" onclick="tampilkanMenu('suratKetSiswa'); return false;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg>
+          <span class="nav-label">Surat Keterangan Siswa</span>
         </a>
         <a class="nav-item" href="#" data-menu="legalisir" onclick="tampilkanMenu('legalisir'); return false;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           <span class="nav-label">Legalisir Dokumen</span>
         </a>
-        <a class="nav-item" href="#" data-menu="dataKepegawaian" onclick="tampilkanMenu('dataKepegawaian'); return false;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          <span class="nav-label">Data Kepegawaian Ringkas</span>
-        </a>
-        <a class="nav-item" href="#" data-menu="agendaKegiatan" onclick="tampilkanMenu('agendaKegiatan'); return false;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-          <span class="nav-label">Agenda Kegiatan Sekolah</span>
+        <a class="nav-item" href="#" data-menu="suratOtomatis" onclick="tampilkanMenu('suratOtomatis'); return false;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M12 12v6M9 15h6"/></svg>
+          <span class="nav-label">Surat Otomatis</span>
         </a>
         <a class="nav-item" href="#" data-menu="pengajuanAtk" onclick="tampilkanMenu('pengajuanAtk'); return false;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.5 5.5L20 8l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5Z"/></svg>
           <span class="nav-label">Pengajuan ATK/Sarana</span>
+        </a>
+        <a class="nav-item" href="#" data-menu="arsipSurat" onclick="tampilkanMenu('arsipSurat'); return false;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
+          <span class="nav-label">Arsip Surat</span>
         </a>
         <a class="nav-item" href="#" data-menu="dataBuku" onclick="tampilkanMenu('dataBuku'); return false;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
@@ -331,9 +313,26 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg>
           <span class="nav-label">Kunjungan Perpustakaan</span>
         </a>
+        <div class="nav-grup">Semester</div>
+        <a class="nav-item" href="#" data-menu="presensiGuruStaf" onclick="tampilkanMenu('presensiGuruStaf'); return false;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span class="nav-label">Rekap Presensi Guru & Staf</span>
+        </a>
+        <a class="nav-item" href="#" data-menu="mutasiSiswa" onclick="tampilkanMenu('mutasiSiswa'); return false;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 8l4 4-4 4M3 12h18"/></svg>
+          <span class="nav-label">Rekap Mutasi Siswa</span>
+        </a>
+        <a class="nav-item" href="#" data-menu="agendaKegiatan" onclick="tampilkanMenu('agendaKegiatan'); return false;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span class="nav-label">Agenda Kegiatan Sekolah</span>
+        </a>
         <a class="nav-item" href="#" data-menu="laporanPerpus" onclick="tampilkanMenu('laporanPerpus'); return false;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
           <span class="nav-label">Laporan Perpustakaan</span>
+        </a>
+        <a class="nav-item" href="#" data-menu="statistikBaca" onclick="tampilkanMenu('statistikBaca'); return false;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+          <span class="nav-label">Statistik Minat Baca</span>
         </a>
         <a class="nav-item" href="#" data-menu="usulanBuku" onclick="tampilkanMenu('usulanBuku'); return false;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
@@ -343,17 +342,22 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
           <span class="nav-label">Buku Rusak/Hilang</span>
         </a>
+        <div class="nav-grup">Tahunan</div>
+        <a class="nav-item" href="#" data-menu="skSuratKeputusan" onclick="tampilkanMenu('skSuratKeputusan'); return false;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><circle cx="12" cy="15" r="3"/></svg>
+          <span class="nav-label">SK & Surat Keputusan</span>
+        </a>
+        <a class="nav-item" href="#" data-menu="inventaris" onclick="tampilkanMenu('inventaris'); return false;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8L12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+          <span class="nav-label">Data Inventaris</span>
+        </a>
+        <a class="nav-item" href="#" data-menu="dataKepegawaian" onclick="tampilkanMenu('dataKepegawaian'); return false;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="nav-label">Data Kepegawaian Ringkas</span>
+        </a>
         <a class="nav-item" href="#" data-menu="kategoriRak" onclick="tampilkanMenu('kategoriRak'); return false;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
           <span class="nav-label">Kategori & Rak Buku</span>
-        </a>
-        <a class="nav-item" href="#" data-menu="statistikBaca" onclick="tampilkanMenu('statistikBaca'); return false;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
-          <span class="nav-label">Statistik Minat Baca</span>
-        </a>
-        <a class="nav-item" href="#" data-menu="suratOtomatis" onclick="tampilkanMenu('suratOtomatis'); return false;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M12 12v6M9 15h6"/></svg>
-          <span class="nav-label">Surat Otomatis</span>
         </a>
       </nav>
 

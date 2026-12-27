@@ -33,6 +33,7 @@
   .role-tag{ display:inline-block; align-self:flex-start; background:rgba(240,169,58,0.15); color:var(--mustard); font-size:10.5px; font-weight:700; letter-spacing:.06em; padding:4px 10px; border-radius:20px; margin:0 8px 18px; }
   nav{ display:flex; flex-direction:column; gap:4px; font-size:14px; }
   .nav-item{ display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:12px; color:rgba(255,255,255,0.8); text-decoration:none; transition:background .15s ease, transform .12s ease; position:relative; overflow:hidden; cursor:pointer; border:none; background:none; width:100%; text-align:left; font-family:inherit; font-size:14px; }
+  .nav-grup{ font-size:10.5px; font-weight:700; letter-spacing:.08em; color:rgba(255,255,255,0.45); text-transform:uppercase; padding:14px 12px 4px; }
   .nav-item:hover{ background:rgba(255,255,255,0.08); }
   .nav-item:active{ transform:scale(0.97); }
   .nav-item.active{ background:var(--mustard); color:var(--navy); font-weight:600; }
@@ -334,25 +335,43 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
           Beranda
         </button>
+        <div class="nav-grup">Harian</div>
+        <button class="nav-item" data-view="presensiDiri">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          Presensi Diri
+        </button>
+        <button class="nav-item" data-view="absensiApel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Absensi Apel
+        </button>
         <button class="nav-item" data-view="absensi">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           Absensi Siswa
-        </button>
-        <button class="nav-item" data-view="nilai">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
-          Nilai Siswa
         </button>
         <button class="nav-item" data-view="jadwal">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
           Jadwal Mengajar
         </button>
+        <button class="nav-item" data-view="jurnal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
+          Jurnal Mengajar
+        </button>
         <button class="nav-item" data-view="siswaAsuh">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           Siswa Asuh
         </button>
-        <button class="nav-item" data-view="perangkatAjar">
+        <button class="nav-item" data-view="pengumuman">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Pengumuman
+        </button>
+        <div class="nav-grup">Semester</div>
+        <button class="nav-item" data-view="nilai">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
-          Perangkat Ajar
+          Nilai Siswa
+        </button>
+        <button class="nav-item" data-view="rekapKehadiran">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-4"/></svg>
+          Rekap Kehadiran
         </button>
         <button class="nav-item" data-view="catatanWali">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -362,33 +381,18 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           Rapor Peserta Didik
         </button>
-        <button class="nav-item" data-view="jurnal">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
-          Jurnal Mengajar
+        <div class="nav-grup">Tahunan</div>
+        <button class="nav-item" data-view="perangkatAjar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
+          Perangkat Ajar
         </button>
         <button class="nav-item" data-view="bankMateri">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
           Bank Materi
         </button>
-        <button class="nav-item" data-view="presensiDiri">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-          Presensi Diri
-        </button>
-        <button class="nav-item" data-view="rekapKehadiran">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-4"/></svg>
-          Rekap Kehadiran
-        </button>
-        <button class="nav-item" data-view="absensiApel">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-          Absensi Apel
-        </button>
         <button class="nav-item" data-view="cuti">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M9 16l2 2 4-4"/></svg>
           Ajukan Cuti
-        </button>
-        <button class="nav-item" data-view="pengumuman">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          Pengumuman
         </button>
       </nav>
 
