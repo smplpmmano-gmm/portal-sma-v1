@@ -822,7 +822,7 @@
           <h3>Presensi Hari Ini</h3>
           <form id="formPresensiDiri">
             <div class="form-grid">
-              <div class="form-group"><label>Tanggal</label><input type="date" name="tanggal" required></div>
+              <div class="form-group"><label>Tanggal</label><input type="date" name="tanggal" id="tanggalPresensiDiri" readonly required style="pointer-events:none; background:#f3f4f6;"></div>
               <div class="form-group"><label>Status</label>
                 <select name="status" required>
                   <option value="">Pilih status</option>
@@ -1611,7 +1611,14 @@ document.getElementById('formMateri').addEventListener('submit', async (e) => {
   btn.disabled = false;
 });
 
+function isiTanggalPresensiHariIni() {
+  const el = document.getElementById('tanggalPresensiDiri');
+  if (!el) return;
+  const d = new Date();
+  el.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
 async function muatPresensiDiri() {
+  isiTanggalPresensiHariIni();
   const tbody = document.querySelector('#tablePresensiDiri tbody');
   tbody.innerHTML = '<tr><td colspan="2" class="empty-state">Memuat...</td></tr>';
   try {
@@ -1632,7 +1639,7 @@ document.getElementById('formPresensiDiri').addEventListener('submit', async (e)
     const hasil = await jsonpCall('presensiDiri_input', data);
     msg.textContent = hasil.success ? hasil.message : hasil.error;
     msg.className = 'form-msg ' + (hasil.success ? 'success' : 'error');
-    if (hasil.success) { form.reset(); dataDimuat.presensiDiri = false; muatPresensiDiri(); }
+    if (hasil.success) { form.reset(); isiTanggalPresensiHariIni(); dataDimuat.presensiDiri = false; muatPresensiDiri(); }
   } catch (err) { msg.textContent = 'Gagal terhubung ke server'; msg.className = 'form-msg error'; }
   btn.disabled = false;
 });
