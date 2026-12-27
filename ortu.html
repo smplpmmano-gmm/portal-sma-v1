@@ -515,6 +515,7 @@ const EXEC_URL = 'https://script.google.com/macros/s/AKfycbwLW8XdWVgQb3CMR1xz1V8
 let sesi = null;
 let anakSaya = null; // { NISN, Nama, Kelas, JenisKelamin, TahunMasuk }
 let pengumumanOrtu = [];
+let petaKalenderJenis = {};
 
 function jsonpCall(action, params) {
   return new Promise((resolve, reject) => {
@@ -944,7 +945,6 @@ function renderBadge() {
 }
 
 /* ===== KALENDER (dinamis, Senin di kolom pertama) ===== */
-let petaKalenderJenis = {};
 function kelasKalenderJenis(jenis) {
   if (jenis === 'Libur Nasional') return 'libur-nasional';
   if (jenis === 'Cuti Bersama') return 'cuti-bersama';
