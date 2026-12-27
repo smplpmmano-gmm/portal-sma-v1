@@ -305,6 +305,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           <span class="nav-label">Pengumuman</span>
         </a>
+        <a class="nav-item" href="#" data-menu="presensiDiri" onclick="tampilkanMenu('presensiDiri'); return false;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span class="nav-label">Presensi Diri</span>
+        </a>
         <div class="nav-grup">Semester</div>
         <a class="nav-item" href="#" data-menu="presensi" onclick="tampilkanMenu('presensi'); return false;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
@@ -915,6 +919,30 @@
       <div id="menu-pengumuman" class="menu-section">
         <div class="page-header"><h2>Pengumuman</h2></div>
         <div id="daftarPengumumanBK"></div>
+      </div>
+
+      <div id="menu-presensiDiri" class="menu-section">
+        <div class="page-header"><h2>Presensi Diri</h2></div>
+        <div style="background:#fff; border-radius:14px; padding:18px; margin-bottom:16px; border:1px solid var(--border);">
+          <h3 style="margin-bottom:12px; color:var(--navy);">Presensi Hari Ini</h3>
+          <form id="formPresensiDiri" onsubmit="simpanPresensiDiri(event)">
+            <label style="display:block; font-size:12.5px; color:var(--text-muted);">Tanggal</label>
+            <input type="date" id="tanggalPresensiDiri" readonly style="pointer-events:none; background:#f3f4f6; padding:8px; margin:4px 0 10px; border:1px solid var(--border); border-radius:8px; width:220px;">
+            <label style="display:block; font-size:12.5px; color:var(--text-muted);">Status</label>
+            <select id="statusPresensiDiri" required style="padding:8px; margin:4px 0 12px; border:1px solid var(--border); border-radius:8px; width:220px; display:block;">
+              <option value="">Pilih status</option><option>Hadir</option><option>Sakit</option><option>Izin</option>
+            </select>
+            <button type="submit" class="btn-primary" style="background:var(--navy); color:#fff; border:none; padding:10px 18px; border-radius:10px; font-weight:600; cursor:pointer;">Simpan Presensi</button>
+            <div id="msgPresensiDiri" style="margin-top:8px; font-size:13px;"></div>
+          </form>
+        </div>
+        <h3 style="margin-bottom:8px; color:var(--navy);">Riwayat Presensi Saya</h3>
+        <table class="data-table" style="width:100%; border-collapse:collapse;">
+          <thead><tr style="text-align:left; border-bottom:2px solid var(--border); font-size:12.5px; color:var(--text-muted);">
+            <th style="padding:10px 8px;">Tanggal</th><th style="padding:10px 8px;">Status</th><th style="padding:10px 8px;">Dicatat oleh</th>
+          </tr></thead>
+          <tbody id="tabelPresensiDiri"><tr><td colspan="3" style="padding:8px;">Memuat...</td></tr></tbody>
+        </table>
       </div>
 
       <!-- Modal Form Sesi Angket -->
@@ -1635,7 +1663,8 @@ const judulMenu = {
   poin: 'Poin Pelanggaran/Reward',
   psikotes: 'Tes/Psikotes',
   laporan: 'Laporan BK',
-  pengumuman: 'Pengumuman'
+  pengumuman: 'Pengumuman',
+  presensiDiri: 'Presensi Diri'
 };
 
 function tutupModal(id) {
@@ -2788,6 +2817,7 @@ function tampilkanMenu(menu) {
   if (menu === 'konseling') muatKonseling();
   if (menu === 'rujukan') muatRujukan();
   if (menu === 'jadwal') muatJadwal();
+  if (menu === 'presensiDiri') muatPresensiDiri();
   if (menu === 'akpd') { muatAkpd(); muatAngketSesi(); }
   if (menu === 'homevisit') muatHomevisit();
   if (menu === 'siswabinaan') muatSiswaBinaan();
@@ -2802,6 +2832,52 @@ function tampilkanMenu(menu) {
     muatPengumumanBK();
     renderNotifikasi();
   }
+}
+
+// ===== PRESENSI DIRI (Guru BK) =====
+function isiTanggalPresensiHariIni() {
+  const el = document.getElementById('tanggalPresensiDiri');
+  if (!el) return;
+  const d = new Date();
+  el.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function escPD(t) { return String(t === undefined || t === null ? '' : t).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+async function muatPresensiDiri() {
+  isiTanggalPresensiHariIni();
+  const tbody = document.getElementById('tabelPresensiDiri');
+  tbody.innerHTML = '<tr><td colspan="3" style="padding:8px;">Memuat...</td></tr>';
+  try {
+    const hasil = await jsonpCall('presensiDiri_rekap', { nip: sesiAktif.refID });
+    if (!hasil.success || !hasil.data.length) { tbody.innerHTML = '<tr><td colspan="3" style="padding:8px;">Belum ada presensi</td></tr>'; return; }
+    tbody.innerHTML = hasil.data.slice().reverse().map(function(p) {
+      return '<tr><td style="padding:8px;">' + escPD(p.Tanggal) + '</td><td style="padding:8px;">' + escPD(p.Status) + '</td><td style="padding:8px;">' + escPD(p.DicatatOleh || 'Sendiri') + '</td></tr>';
+    }).join('');
+  } catch (e) { tbody.innerHTML = '<tr><td colspan="3" style="padding:8px;">Gagal memuat data</td></tr>'; }
+}
+async function simpanPresensiDiri(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  const msg = document.getElementById('msgPresensiDiri');
+  const data = { nip: sesiAktif.refID, status: document.getElementById('statusPresensiDiri').value };
+  btn.disabled = true; msg.textContent = ''; msg.style.color = '';
+  try {
+    if (data.status === 'Hadir') {
+      msg.textContent = 'Mendeteksi lokasi...';
+      try {
+        const pos = await new Promise(function(ok, gagal) {
+          if (!navigator.geolocation) return gagal(new Error('x'));
+          navigator.geolocation.getCurrentPosition(ok, gagal, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+        });
+        data.lat = pos.coords.latitude; data.lng = pos.coords.longitude;
+      } catch (err) { /* server yang memutuskan: jika radius aktif, absen ditolak */ }
+      msg.textContent = '';
+    }
+    const hasil = await jsonpCall('presensiDiri_input', data);
+    msg.textContent = hasil.success ? hasil.message : hasil.error;
+    msg.style.color = hasil.success ? '#1b7a3d' : '#b3261e';
+    if (hasil.success) { document.getElementById('formPresensiDiri').reset(); muatPresensiDiri(); }
+  } catch (err) { msg.textContent = 'Gagal terhubung ke server'; msg.style.color = '#b3261e'; }
+  btn.disabled = false;
 }
 </script>
 </body>
