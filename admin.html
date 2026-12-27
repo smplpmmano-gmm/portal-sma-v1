@@ -190,6 +190,9 @@
   .btn-primary:hover{ opacity:0.9; }
   .btn-primary:active{ transform:scale(0.96); }
   .btn-primary:disabled{ opacity:0.6; cursor:not-allowed; }
+  /* Leger Nilai: tabel tidak boleh jadi wadah gulir sendiri, supaya kolom nama bisa 'membeku' */
+  #tableLeger.data-table{ display:table; overflow:visible; white-space:normal; }
+  #tableLeger thead th{ position:sticky; top:0; background:var(--cream); z-index:2; }
   .btn-secondary{
     padding:11px 22px; border:1.5px solid var(--navy); border-radius:10px; background:#fff; color:var(--navy);
     font-size:13.5px; font-weight:600; cursor:pointer; transition:opacity .15s ease, transform .12s ease;
@@ -1505,7 +1508,7 @@ function renderLeger() {
   const peta = {};
   h.nilai.forEach(n => { peta[n.nisn + '|' + n.mapel] = n; });
   const stl = 'position:sticky; left:0; background:#fff; z-index:1; white-space:nowrap;';
-  document.querySelector('#tableLeger thead').innerHTML = '<tr><th style="' + stl + '">Nama Siswa</th>' +
+  document.querySelector('#tableLeger thead').innerHTML = '<tr><th style="' + stl + ' top:0; z-index:3; background:var(--cream);">Nama Siswa</th>' +
     h.mapel.map(m => '<th style="white-space:nowrap; text-align:center;">' + esc(m) + '</th>').join('') +
     '<th style="text-align:center;">Rata-rata</th></tr>';
   if (!h.siswa.length) { document.querySelector('#tableLeger tbody').innerHTML = '<tr><td class="empty-state">Tidak ada siswa di kelas ini</td></tr>'; return; }
