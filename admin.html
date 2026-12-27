@@ -401,6 +401,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           Mapel Pilihan Siswa
         </button>
+        <button class="nav-item" data-view="leger">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+          Leger Nilai
+        </button>
         <button class="nav-item" data-view="pengaturan">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
           Pengaturan
@@ -744,6 +748,48 @@
         </div>
       </div>
 
+      <!-- ============ VIEW: LEGER NILAI ============ -->
+      <div class="view" id="view-leger">
+        <div class="feature-panel">
+          <h3>Leger Nilai</h3>
+          <p style="font-size:13px; color:var(--text-muted); margin-top:-8px;">
+            Pilih kelas lalu klik Tampilkan. Klik angka (atau tanda +) pada tabel untuk melihat, mengubah, menambah, atau menghapus nilai dan capaian siswa.
+          </p>
+          <div class="form-grid">
+            <div class="form-group"><label>Kelas</label><select id="lgKelas"><option value="">Memuat...</option></select></div>
+            <div class="form-group"><label>Tahun Ajaran</label><input type="text" id="lgTahunAjaran" value="2026/2027"></div>
+            <div class="form-group"><label>Semester</label>
+              <select id="lgSemester"><option value="1">Ganjil (1)</option><option value="2">Genap (2)</option></select>
+            </div>
+            <div class="form-group" style="align-self:flex-end;"><button type="button" class="btn-secondary" id="btnLeger">Tampilkan</button></div>
+          </div>
+          <div class="form-msg" id="msgLeger"></div>
+          <div class="table-wrap" style="overflow:auto; max-height:70vh;">
+            <table class="data-table" id="tableLeger">
+              <thead><tr><th>Pilih kelas lalu klik Tampilkan</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ MODAL: EDIT NILAI (LEGER) ============ -->
+      <div class="modal-overlay" id="modalLeger">
+        <div class="modal-box modal-box-wrap" style="max-width:560px;">
+          <button type="button" class="modal-close" onclick="document.getElementById('modalLeger').classList.remove('show')">&times;</button>
+          <h3><span id="lgNamaSiswa"></span></h3>
+          <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:12px;">Mapel: <b id="lgNamaMapel"></b></p>
+          <div class="form-group"><label>Nilai Akhir (0-100)</label><input type="number" id="lgNilai" min="0" max="100" step="0.1"></div>
+          <div class="form-group"><label>Capaian Tercapai</label><textarea id="lgTercapai" rows="3" style="width:100%;"></textarea></div>
+          <div class="form-group"><label>Capaian Perlu Bimbingan</label><textarea id="lgBelum" rows="3" style="width:100%;"></textarea></div>
+          <div style="display:flex; gap:8px; margin-top:12px;">
+            <button type="button" class="btn-primary" id="btnLgSimpan">Simpan</button>
+            <button type="button" class="btn-secondary" id="btnLgHapus" style="color:#b3261e;">Hapus</button>
+          </div>
+          <div class="form-msg" id="msgLgModal"></div>
+        </div>
+      </div>
+
       <!-- ============ VIEW: PENGATURAN ============ -->
       <div class="view" id="view-pengaturan">
         <div class="feature-panel">
@@ -928,7 +974,7 @@ syncSidebarBackdrop();
 const judulView = {
   beranda: 'Beranda', akun: 'Kelola Akun', kesiswaan: 'Kesiswaan',
   jadwal: 'Jadwal Pelajaran', pengumuman: 'Pengumuman', statistik: 'Statistik',
-  mapelPilihan: 'Mapel Pilihan Siswa', pengaturan: 'Pengaturan'
+  mapelPilihan: 'Mapel Pilihan Siswa', leger: 'Leger Nilai', pengaturan: 'Pengaturan'
 };
 const dataDimuat = {}; // supaya tidak fetch ulang tiap klik menu yang sama
 
@@ -960,6 +1006,7 @@ document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
       if (target === 'pengumuman') muatPengumumanView();
       if (target === 'statistik') muatStatistikView();
       if (target === 'pengaturan') muatPengaturan();
+      if (target === 'leger') muatLegerKelas();
     }
   });
 });
@@ -1416,6 +1463,101 @@ document.getElementById('btnSimpanMapelPilihan').addEventListener('click', async
     msg.className = 'form-msg error';
   }
   btn.disabled = false;
+});
+
+// =====================================================
+// LEGER NILAI
+// =====================================================
+let legerData = null, legerSel = null;
+async function muatLegerKelas() {
+  const sel = document.getElementById('lgKelas');
+  try {
+    const hasil = await jsonpCall('siswa_list');
+    const kelas = Array.from(new Set((hasil.data || []).map(s => String(s.Kelas)))).sort();
+    sel.innerHTML = '<option value="">-- pilih kelas --</option>' + kelas.map(k => '<option>' + esc(k) + '</option>').join('');
+  } catch (e) { sel.innerHTML = '<option value="">Gagal memuat</option>'; }
+}
+async function tampilLeger() {
+  const kelas = document.getElementById('lgKelas').value;
+  const msg = document.getElementById('msgLeger');
+  if (!kelas) { alert('Pilih kelasnya dulu'); return; }
+  const table = document.getElementById('tableLeger');
+  table.querySelector('thead').innerHTML = '<tr><th>Memuat...</th></tr>'; table.querySelector('tbody').innerHTML = '';
+  msg.textContent = '';
+  try {
+    const h = await jsonpCall('admin_legerNilai', {
+      kelas, semester: document.getElementById('lgSemester').value,
+      tahunAjaran: document.getElementById('lgTahunAjaran').value.trim()
+    });
+    if (!h.success) { msg.textContent = h.error; msg.className = 'form-msg error'; table.querySelector('thead').innerHTML = ''; return; }
+    legerData = h;
+    renderLeger();
+  } catch (e) { msg.textContent = 'Gagal terhubung ke server'; msg.className = 'form-msg error'; }
+}
+function renderLeger() {
+  const h = legerData;
+  const peta = {};
+  h.nilai.forEach(n => { peta[n.nisn + '|' + n.mapel] = n; });
+  const stl = 'position:sticky; left:0; background:#fff; z-index:1; white-space:nowrap;';
+  document.querySelector('#tableLeger thead').innerHTML = '<tr><th style="' + stl + '">Nama Siswa</th>' +
+    h.mapel.map(m => '<th style="white-space:nowrap; text-align:center;">' + esc(m) + '</th>').join('') +
+    '<th style="text-align:center;">Rata-rata</th></tr>';
+  if (!h.siswa.length) { document.querySelector('#tableLeger tbody').innerHTML = '<tr><td class="empty-state">Tidak ada siswa di kelas ini</td></tr>'; return; }
+  document.querySelector('#tableLeger tbody').innerHTML = h.siswa.map(s => {
+    let jml = 0, n = 0;
+    const sel = h.mapel.map(m => {
+      const d = peta[s.nisn + '|' + m];
+      const v = d && String(d.nilaiAkhir).trim() !== '' ? Number(d.nilaiAkhir) : null;
+      if (v !== null && !isNaN(v)) { jml += v; n++; }
+      return '<td class="lg-sel" data-nisn="' + esc(s.nisn) + '" data-mapel="' + esc(m) + '" style="text-align:center; cursor:pointer;' +
+        (v !== null && v < 70 ? ' color:#b3261e; font-weight:600;' : '') + '">' + (v !== null ? v : '<span style="color:#aaa;">+</span>') + '</td>';
+    }).join('');
+    return '<tr><td style="' + stl + ' font-weight:600;">' + esc(s.nama) + '</td>' + sel +
+      '<td style="text-align:center; font-weight:600;">' + (n ? (jml / n).toFixed(1) : '-') + '</td></tr>';
+  }).join('');
+  document.querySelectorAll('#tableLeger .lg-sel').forEach(td => td.addEventListener('click', function() { bukaLegerSel(this.dataset.nisn, this.dataset.mapel); }));
+}
+function bukaLegerSel(nisn, mapel) {
+  const s = legerData.siswa.find(x => x.nisn === nisn);
+  const d = legerData.nilai.find(x => x.nisn === nisn && x.mapel === mapel);
+  legerSel = { nisn, mapel, ada: !!d, mapelAsli: d ? d.mapelAsli : mapel };
+  document.getElementById('lgNamaSiswa').textContent = s ? s.nama : nisn;
+  document.getElementById('lgNamaMapel').textContent = mapel;
+  document.getElementById('lgNilai').value = d && String(d.nilaiAkhir).trim() !== '' ? d.nilaiAkhir : '';
+  document.getElementById('lgTercapai').value = d ? d.tercapai : '';
+  document.getElementById('lgBelum').value = d ? d.belum : '';
+  document.getElementById('btnLgHapus').style.display = d ? '' : 'none';
+  document.getElementById('msgLgModal').textContent = '';
+  document.getElementById('modalLeger').classList.add('show');
+}
+function paramLeger() {
+  return { nisn: legerSel.nisn, mapel: legerSel.mapelAsli, semester: document.getElementById('lgSemester').value,
+           tahunAjaran: document.getElementById('lgTahunAjaran').value.trim() };
+}
+document.getElementById('btnLeger').addEventListener('click', tampilLeger);
+document.getElementById('modalLeger').addEventListener('click', function(e) { if (e.target === this) this.classList.remove('show'); });
+document.getElementById('btnLgSimpan').addEventListener('click', async function() {
+  const msg = document.getElementById('msgLgModal'); this.disabled = true;
+  try {
+    const p = paramLeger();
+    p.nilaiAkhir = document.getElementById('lgNilai').value;
+    p.tercapai = document.getElementById('lgTercapai').value;
+    p.belum = document.getElementById('lgBelum').value;
+    const h = await jsonpCall('admin_nilaiSimpan', p);
+    if (h.success) { document.getElementById('modalLeger').classList.remove('show'); await tampilLeger(); }
+    else { msg.textContent = h.error; msg.className = 'form-msg error'; }
+  } catch (e) { msg.textContent = 'Gagal terhubung ke server'; msg.className = 'form-msg error'; }
+  this.disabled = false;
+});
+document.getElementById('btnLgHapus').addEventListener('click', async function() {
+  if (!confirm('Hapus nilai ' + legerSel.mapel + ' siswa ini?')) return;
+  const msg = document.getElementById('msgLgModal'); this.disabled = true;
+  try {
+    const h = await jsonpCall('admin_nilaiHapus', paramLeger());
+    if (h.success) { document.getElementById('modalLeger').classList.remove('show'); await tampilLeger(); }
+    else { msg.textContent = h.error; msg.className = 'form-msg error'; }
+  } catch (e) { msg.textContent = 'Gagal terhubung ke server'; msg.className = 'form-msg error'; }
+  this.disabled = false;
 });
 </script>
 </body>
