@@ -1345,6 +1345,17 @@
 </div>
 
 <script>
+function namaSapaan(nama){
+  var k=String(nama||'').trim().split(/\s+/);
+  if(!k[0]) return '';
+  var a=k[0].toLowerCase().replace(/\./g,'');
+  if((a==='la'||a==='wa') && k.length>1){
+    var b=k[1].toLowerCase().replace(/\./g,'');
+    return (b==='ode' && k.length>2) ? k.slice(0,3).join(' ') : k.slice(0,2).join(' ');
+  }
+  return k[0];
+}
+
 const EXEC_URL = 'https://script.google.com/macros/s/AKfycbwLW8XdWVgQb3CMR1xz1V8CEDMm3e4ZhaGDZCNGZsiqvnGrhLfxSfeKtND-mKhyd-pS/exec';
 const API_URL = EXEC_URL;
 
@@ -1403,7 +1414,7 @@ let sesiAktif = null;
   return hari[d.getDay()] + ', ' + d.getDate() + ' ' + bulan[d.getMonth()] + ' ' + d.getFullYear();
 }
 
-document.getElementById('topbarSapaan').textContent = sapaanWaktu() + ', ' + sesi.namaLengkap.split(' ')[0] + ' — ' + formatTanggalLengkap(new Date());
+document.getElementById('topbarSapaan').textContent = sapaanWaktu() + ', ' + namaSapaan(sesi.namaLengkap) + ' — ' + formatTanggalLengkap(new Date());
 })();
 
 function logout() {

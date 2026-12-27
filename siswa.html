@@ -594,6 +594,17 @@
 </div>
 
 <script>
+function namaSapaan(nama){
+  var k=String(nama||'').trim().split(/\s+/);
+  if(!k[0]) return '';
+  var a=k[0].toLowerCase().replace(/\./g,'');
+  if((a==='la'||a==='wa') && k.length>1){
+    var b=k[1].toLowerCase().replace(/\./g,'');
+    return (b==='ode' && k.length>2) ? k.slice(0,3).join(' ') : k.slice(0,2).join(' ');
+  }
+  return k[0];
+}
+
 const EXEC_URL = 'https://script.google.com/macros/s/AKfycbwLW8XdWVgQb3CMR1xz1V8CEDMm3e4ZhaGDZCNGZsiqvnGrhLfxSfeKtND-mKhyd-pS/exec';
 let sesi = null;
 let pengumumanSiswa = [];
@@ -651,7 +662,7 @@ function tampilkanSapaan() {
   if (jam >= 4 && jam < 11) sapa = 'Selamat pagi';
   else if (jam >= 11 && jam < 15) sapa = 'Selamat siang';
   else if (jam >= 15 && jam < 18) sapa = 'Selamat sore';
-  document.getElementById('viewSubtitle').textContent = sapa + ', ' + sesi.namaLengkap.split(' ')[0] + ' — ' + formatTanggalLengkap(new Date());
+  document.getElementById('viewSubtitle').textContent = sapa + ', ' + namaSapaan(sesi.namaLengkap) + ' — ' + formatTanggalLengkap(new Date());
 }
 
 /* ===== SIDEBAR TOGGLE (desktop: collapse, mobile: overlay) — satu tombol, sama seperti dashboard lain ===== */

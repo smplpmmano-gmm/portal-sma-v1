@@ -778,6 +778,17 @@
 </div>
 
 <script>
+function namaSapaan(nama){
+  var k=String(nama||'').trim().split(/\s+/);
+  if(!k[0]) return '';
+  var a=k[0].toLowerCase().replace(/\./g,'');
+  if((a==='la'||a==='wa') && k.length>1){
+    var b=k[1].toLowerCase().replace(/\./g,'');
+    return (b==='ode' && k.length>2) ? k.slice(0,3).join(' ') : k.slice(0,2).join(' ');
+  }
+  return k[0];
+}
+
 const EXEC_URL = 'https://script.google.com/macros/s/AKfycbwLW8XdWVgQb3CMR1xz1V8CEDMm3e4ZhaGDZCNGZsiqvnGrhLfxSfeKtND-mKhyd-pS/exec';
 
 (function initTargetRoleCheckbox() {
@@ -836,7 +847,7 @@ function renderSapaan() {
   const namaBulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
   const now = new Date();
   const tanggalLengkap = namaHari[now.getDay()] + ', ' + now.getDate() + ' ' + namaBulan[now.getMonth()] + ' ' + now.getFullYear();
-  const namaDepan = SESI ? SESI.namaLengkap.split(' ')[0] : '';
+  const namaDepan = SESI ? namaSapaan(SESI.namaLengkap) : '';
   document.getElementById('topbarSapaan').textContent = sapaan + ', ' + namaDepan + ' — ' + tanggalLengkap;
 }
 
