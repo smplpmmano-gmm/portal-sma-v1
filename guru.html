@@ -311,6 +311,8 @@
   #raporCetakArea .rapor-sheet{ border:none; padding:0; border-radius:0; margin-bottom:0; }
   .rapor-halaman{ page-break-after:always; }
   .rapor-halaman-2{ page-break-after:auto; }
+  .rapor-per-siswa{ page-break-after:always; }
+  .rapor-per-siswa:last-child{ page-break-after:auto; }
 }
 </style>
 </head>
@@ -761,6 +763,7 @@
               <div class="form-group"><label>Pilih Siswa</label><select id="raporPilihSiswa"><option value="">-- Pilih siswa --</option></select></div>
             </div>
             <button type="button" class="btn-primary" id="btnTampilkanRapor">Tampilkan Rapor</button>
+            <button type="button" class="btn-primary" id="btnRaporSekelas" style="margin-left:8px; background:var(--navy);">Tampilkan Semua Rapor Kelas</button>
             <p class="form-msg" id="msgRaporPD"></p>
           </div>
         </div>
@@ -2237,6 +2240,36 @@ document.getElementById('btnTampilkanRapor').addEventListener('click', async fun
     msg.textContent = 'Gagal terhubung ke server';
     msg.className = 'form-msg error';
   }
+  this.disabled = false;
+});
+
+document.getElementById('btnRaporSekelas').addEventListener('click', async function() {
+  const kelas = document.getElementById('raporKelasLabel').value;
+  const semester = document.getElementById('raporSemester').value;
+  const tahunAjaran = document.getElementById('raporTahunAjaran').value;
+  const msg = document.getElementById('msgRaporPD');
+  const panel = document.getElementById('panelRaporCetak');
+  const area = document.getElementById('raporCetakArea');
+  msg.textContent = ''; msg.className = 'form-msg';
+  this.disabled = true;
+  try {
+    const daftar = await jsonpCall('siswa_list', { kelas });
+    if (!daftar.success || !daftar.data.length) { msg.textContent = 'Belum ada siswa di kelas ini'; msg.className = 'form-msg error'; this.disabled = false; return; }
+    const siswa = daftar.data.slice().sort((a,b)=>a.Nama.localeCompare(b.Nama));
+    let html = '', gagal = [];
+    for (let i = 0; i < siswa.length; i++) {
+      msg.textContent = 'Memuat rapor ' + (i + 1) + ' dari ' + siswa.length + '...';
+      try {
+        const hasil = await jsonpCall('rapor_siswa', { nisn: siswa[i].NISN, semester, tahunAjaran });
+        if (hasil.success) html += '<div class="rapor-per-siswa">' + renderRaporHTML(hasil) + '</div>';
+        else gagal.push(siswa[i].Nama);
+      } catch (e) { gagal.push(siswa[i].Nama); }
+    }
+    area.innerHTML = html;
+    panel.style.display = html ? 'block' : 'none';
+    msg.textContent = (siswa.length - gagal.length) + ' rapor siap dicetak. Klik "Cetak Rapor" di bawah.' + (gagal.length ? ' Gagal dimuat: ' + gagal.join(', ') : '');
+    msg.className = 'form-msg ' + (gagal.length ? 'error' : 'success');
+  } catch (e) { msg.textContent = 'Gagal terhubung ke server'; msg.className = 'form-msg error'; }
   this.disabled = false;
 });
 
