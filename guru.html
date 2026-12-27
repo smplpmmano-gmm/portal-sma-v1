@@ -1659,6 +1659,17 @@ document.getElementById('formPresensiDiri').addEventListener('submit', async (e)
   data.nip = SESI.refID;
   btn.disabled = true; msg.textContent = ''; msg.className = 'form-msg';
   try {
+    if (data.status === 'Hadir') {
+      msg.textContent = 'Mendeteksi lokasi...';
+      try {
+        const pos = await new Promise((ok, gagal) => {
+          if (!navigator.geolocation) return gagal(new Error('x'));
+          navigator.geolocation.getCurrentPosition(ok, gagal, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+        });
+        data.lat = pos.coords.latitude; data.lng = pos.coords.longitude;
+      } catch (e) { /* server yang memutuskan: jika radius aktif, absen ditolak */ }
+      msg.textContent = '';
+    }
     const hasil = await jsonpCall('presensiDiri_input', data);
     msg.textContent = hasil.success ? hasil.message : hasil.error;
     msg.className = 'form-msg ' + (hasil.success ? 'success' : 'error');
