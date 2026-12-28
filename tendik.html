@@ -246,6 +246,10 @@
     .page-wrap{ padding:6px; }
     main{ padding:12px; }
   }
+  .btn-aksi{ padding:5px 12px; font-size:12px; font-weight:600; border:none; border-radius:6px; cursor:pointer; margin-right:4px; transition:opacity .15s ease; }
+  .btn-aksi:hover{ opacity:0.85; }
+  .btn-aksi-edit{ background:var(--navy); color:#fff; }
+  .btn-aksi-hapus{ background:#fee2e2; color:#b91c1c; }
 </style>
 </head>
 <body>
@@ -2135,7 +2139,7 @@ function muatAgendaSurat() {
         '<td style="padding:8px;">' + row.Perihal + '</td>' +
         '<td style="padding:8px;">' + row.AsalTujuan + '</td>' +
         '<td style="padding:8px;">' + row.Sifat + '</td>' +
-        '<td style="padding:8px;"><button onclick="editAgendaSurat(\'' + row.ID + '\')">Edit</button> <button onclick="hapusAgendaSurat(\'' + row.ID + '\')">Hapus</button></td>' +
+        '<td style="padding:8px;"><button class="btn-aksi btn-aksi-edit" onclick="editAgendaSurat(\'' + row.ID + '\')">Edit</button> <button class="btn-aksi btn-aksi-hapus" onclick="hapusAgendaSurat(\'' + row.ID + '\')">Hapus</button></td>' +
         '</tr>';
     });
   });
@@ -2198,7 +2202,7 @@ function muatArsipSurat() {
         '<td style="padding:8px;">' + row.TahunArsip + '</td>' +
         '<td style="padding:8px;">' + (row.Link ? '<a href="' + row.Link + '" target="_blank">Buka</a>' : '-') + '</td>' +
         '<td style="padding:8px;">' + (row.Keterangan || '-') + '</td>' +
-        '<td style="padding:8px;"><button onclick="editArsipSurat(\'' + row.ID + '\')">Edit</button> <button onclick="hapusArsipSurat(\'' + row.ID + '\')">Hapus</button></td>' +
+        '<td style="padding:8px;"><button class="btn-aksi btn-aksi-edit" onclick="editArsipSurat(\'' + row.ID + '\')">Edit</button> <button class="btn-aksi btn-aksi-hapus" onclick="hapusArsipSurat(\'' + row.ID + '\')">Hapus</button></td>' +
         '</tr>';
     });
   });
@@ -2253,7 +2257,7 @@ function muatSuratKetSiswa() {
         '<td style="padding:8px;">' + row.JenisSurat + '</td>' +
         '<td style="padding:8px;">' + row.Keperluan + '</td>' +
         '<td style="padding:8px;">' + (row.NomorSurat || '-') + '</td>' +
-        '<td style="padding:8px;"><button onclick="editSuratKetSiswa(\'' + row.ID + '\')">Edit</button> <button onclick="hapusSuratKetSiswa(\'' + row.ID + '\')">Hapus</button></td>' +
+        '<td style="padding:8px;"><button class="btn-aksi btn-aksi-edit" onclick="editSuratKetSiswa(\'' + row.ID + '\')">Edit</button> <button class="btn-aksi btn-aksi-hapus" onclick="hapusSuratKetSiswa(\'' + row.ID + '\')">Hapus</button></td>' +
         '</tr>';
     });
   });
@@ -2317,7 +2321,7 @@ function muatPresensiStaf() {
         '<td style="padding:8px;">' + row.Jabatan + '</td>' +
         '<td style="padding:8px;">' + row.Status + '</td>' +
         '<td style="padding:8px;">' + (row.Keterangan || '-') + '</td>' +
-        '<td style="padding:8px;"><button onclick="editPresensiStaf(\'' + row.ID + '\')">Edit</button> <button onclick="hapusPresensiStaf(\'' + row.ID + '\')">Hapus</button></td>' +
+        '<td style="padding:8px;"><button class="btn-aksi btn-aksi-edit" onclick="editPresensiStaf(\'' + row.ID + '\')">Edit</button> <button class="btn-aksi btn-aksi-hapus" onclick="hapusPresensiStaf(\'' + row.ID + '\')">Hapus</button></td>' +
         '</tr>';
     });
   });
@@ -2412,7 +2416,7 @@ function muatInventaris() {
         '<td style="padding:8px;">' + row.Jumlah + '</td>' +
         '<td style="padding:8px;">' + row.Kondisi + '</td>' +
         '<td style="padding:8px;">' + row.Lokasi + '</td>' +
-        '<td style="padding:8px;"><button onclick="editInventaris(\'' + row.ID + '\')">Edit</button> <button onclick="hapusInventaris(\'' + row.ID + '\')">Hapus</button></td>' +
+        '<td style="padding:8px;"><button class="btn-aksi btn-aksi-edit" onclick="editInventaris(\'' + row.ID + '\')">Edit</button> <button class="btn-aksi btn-aksi-hapus" onclick="hapusInventaris(\'' + row.ID + '\')">Hapus</button></td>' +
         '</tr>';
     });
   });
@@ -2471,7 +2475,7 @@ function muatBukuTamu() {
         '<td style="padding:8px;">' + row.Keperluan + '</td>' +
         '<td style="padding:8px;">' + row.JamMasuk + '</td>' +
         '<td style="padding:8px;">' + (row.JamKeluar || '-') + '</td>' +
-        '<td style="padding:8px;"><button onclick="editBukuTamu(\'' + row.ID + '\')">Edit</button> <button onclick="hapusBukuTamu(\'' + row.ID + '\')">Hapus</button></td>' +
+        '<td style="padding:8px;"><button class="btn-aksi btn-aksi-edit" onclick="editBukuTamu(\'' + row.ID + '\')">Edit</button> <button class="btn-aksi btn-aksi-hapus" onclick="hapusBukuTamu(\'' + row.ID + '\')">Hapus</button></td>' +
         '</tr>';
     });
   });
@@ -2529,7 +2533,7 @@ function muatSKSuratKeputusan() {
         '<td style="padding:8px;">' + formatTgl(row.TanggalSK) + '</td>' +
         '<td style="padding:8px;">' + row.JenisSK + '</td>' +
         '<td style="padding:8px;">' + (row.PihakTerkait || '-') + '</td>' +
-        '<td style="padding:8px;"><button onclick="editSKSuratKeputusan(\'' + row.ID + '\')">Edit</button> <button onclick="hapusSKSuratKeputusan(\'' + row.ID + '\')">Hapus</button></td>' +
+        '<td style="padding:8px;"><button class="btn-aksi btn-aksi-edit" onclick="editSKSuratKeputusan(\'' + row.ID + '\')">Edit</button> <button class="btn-aksi btn-aksi-hapus" onclick="hapusSKSuratKeputusan(\'' + row.ID + '\')">Hapus</button></td>' +
         '</tr>';
     });
   });
@@ -2587,7 +2591,7 @@ function muatMutasiSiswa() {
         '<td style="padding:8px;">' + row.KelasAsal + '</td>' +
         '<td style="padding:8px;">' + row.JenisMutasi + '</td>' +
         '<td style="padding:8px;">' + row.SekolahTujuanAsal + '</td>' +
-        '<td style="padding:8px;"><button onclick="editMutasiSiswa(\'' + row.ID + '\')">Edit</button> <button onclick="hapusMutasiSiswa(\'' + row.ID + '\')">Hapus</button></td>' +
+        '<td style="padding:8px;"><button class="btn-aksi btn-aksi-edit" onclick="editMutasiSiswa(\'' + row.ID + '\')">Edit</button> <button class="btn-aksi btn-aksi-hapus" onclick="hapusMutasiSiswa(\'' + row.ID + '\')">Hapus</button></td>' +
         '</tr>';
     });
   });
@@ -2647,7 +2651,7 @@ function muatLegalisirDokumen() {
         '<td style="padding:8px;">' + row.JenisDokumen + '</td>' +
         '<td style="padding:8px;">' + row.JumlahLembar + '</td>' +
         '<td style="padding:8px;">' + (row.Pemohon || '-') + '</td>' +
-        '<td style="padding:8px;"><button onclick="editLegalisirDokumen(\'' + row.ID + '\')">Edit</button> <button onclick="hapusLegalisirDokumen(\'' + row.ID + '\')">Hapus</button></td>' +
+        '<td style="padding:8px;"><button class="btn-aksi btn-aksi-edit" onclick="editLegalisirDokumen(\'' + row.ID + '\')">Edit</button> <button class="btn-aksi btn-aksi-hapus" onclick="hapusLegalisirDokumen(\'' + row.ID + '\')">Hapus</button></td>' +
         '</tr>';
     });
   });
@@ -2705,7 +2709,7 @@ function muatKepegawaianRingkas() {
         '<td style="padding:8px;">' + row.StatusKepegawaian + '</td>' +
         '<td style="padding:8px;">' + (row.Pendidikan || '-') + '</td>' +
         '<td style="padding:8px;">' + (row.NomorHP || '-') + '</td>' +
-        '<td style="padding:8px;"><button onclick="editKepegawaianRingkas(\'' + row.ID + '\')">Edit</button> <button onclick="hapusKepegawaianRingkas(\'' + row.ID + '\')">Hapus</button></td>' +
+        '<td style="padding:8px;"><button class="btn-aksi btn-aksi-edit" onclick="editKepegawaianRingkas(\'' + row.ID + '\')">Edit</button> <button class="btn-aksi btn-aksi-hapus" onclick="hapusKepegawaianRingkas(\'' + row.ID + '\')">Hapus</button></td>' +
         '</tr>';
     });
   });
@@ -2763,7 +2767,7 @@ function muatAgendaKegiatan() {
         '<td style="padding:8px;">' + formatTgl(row.TanggalSelesai) + '</td>' +
         '<td style="padding:8px;">' + (row.Lokasi || '-') + '</td>' +
         '<td style="padding:8px;">' + (row.Penanggungjawab || '-') + '</td>' +
-        '<td style="padding:8px;"><button onclick="editAgendaKegiatan(\'' + row.ID + '\')">Edit</button> <button onclick="hapusAgendaKegiatan(\'' + row.ID + '\')">Hapus</button></td>' +
+        '<td style="padding:8px;"><button class="btn-aksi btn-aksi-edit" onclick="editAgendaKegiatan(\'' + row.ID + '\')">Edit</button> <button class="btn-aksi btn-aksi-hapus" onclick="hapusAgendaKegiatan(\'' + row.ID + '\')">Hapus</button></td>' +
         '</tr>';
     });
   });
@@ -2819,7 +2823,7 @@ function muatPengajuanAtk() {
         '<td style="padding:8px;">' + row.Jumlah + ' ' + (row.Satuan || '') + '</td>' +
         '<td style="padding:8px;">' + (row.Pemohon || '-') + '</td>' +
         '<td style="padding:8px;">' + row.Status + '</td>' +
-        '<td style="padding:8px;"><button onclick="editPengajuanAtk(\'' + row.ID + '\')">Edit</button> <button onclick="hapusPengajuanAtk(\'' + row.ID + '\')">Hapus</button></td>' +
+        '<td style="padding:8px;"><button class="btn-aksi btn-aksi-edit" onclick="editPengajuanAtk(\'' + row.ID + '\')">Edit</button> <button class="btn-aksi btn-aksi-hapus" onclick="hapusPengajuanAtk(\'' + row.ID + '\')">Hapus</button></td>' +
         '</tr>';
     });
   });
@@ -2879,7 +2883,7 @@ function muatBukuPerpus() {
         '<td style="padding:8px;">' + row.Kategori + '</td>' +
         '<td style="padding:8px;">' + row.JumlahEksemplar + '</td>' +
         '<td style="padding:8px;">' + row.JumlahTersedia + '</td>' +
-        '<td style="padding:8px;"><button onclick="editBukuPerpus(\'' + row.ID + '\')">Edit</button> <button onclick="hapusBukuPerpus(\'' + row.ID + '\')">Hapus</button></td>' +
+        '<td style="padding:8px;"><button class="btn-aksi btn-aksi-edit" onclick="editBukuPerpus(\'' + row.ID + '\')">Edit</button> <button class="btn-aksi btn-aksi-hapus" onclick="hapusBukuPerpus(\'' + row.ID + '\')">Hapus</button></td>' +
         '</tr>';
     });
   });
@@ -2934,7 +2938,7 @@ function muatPeminjaman() {
     tbody.innerHTML = '';
     if (!res.data.length) { tbody.innerHTML = '<tr><td colspan="7" style="padding:12px; color:var(--text-muted);">Belum ada data.</td></tr>'; return; }
     res.data.forEach(function(row) {
-      var tombolKembali = row.Status === 'Dipinjam' ? '<button onclick="kembalikanPeminjaman(\'' + row.ID + '\')">Tandai Kembali</button> ' : '';
+      var tombolKembali = row.Status === 'Dipinjam' ? '<button class="btn-aksi btn-aksi-edit" onclick="kembalikanPeminjaman(\'' + row.ID + '\')">Tandai Kembali</button> ' : '';
       tbody.innerHTML += '<tr>' +
         '<td style="padding:8px;">' + row.JudulBuku + '</td>' +
         '<td style="padding:8px;">' + row.NamaPeminjam + '</td>' +
@@ -2942,7 +2946,7 @@ function muatPeminjaman() {
         '<td style="padding:8px;">' + formatTgl(row.TanggalPinjam) + '</td>' +
         '<td style="padding:8px;">' + formatTgl(row.TanggalRencanaKembali) + '</td>' +
         '<td style="padding:8px;">' + row.Status + '</td>' +
-        '<td style="padding:8px;">' + tombolKembali + '<button onclick="hapusPeminjaman(\'' + row.ID + '\')">Hapus</button></td>' +
+        '<td style="padding:8px;">' + tombolKembali + '<button class="btn-aksi btn-aksi-hapus" onclick="hapusPeminjaman(\'' + row.ID + '\')">Hapus</button></td>' +
         '</tr>';
     });
   });
@@ -3002,7 +3006,7 @@ function muatKunjunganPerpus() {
         '<td style="padding:8px;">' + row.JenisPengunjung + '</td>' +
         '<td style="padding:8px;">' + (row.Kelas || '-') + '</td>' +
         '<td style="padding:8px;">' + row.Keperluan + '</td>' +
-        '<td style="padding:8px;"><button onclick="editKunjunganPerpus(\'' + row.ID + '\')">Edit</button> <button onclick="hapusKunjunganPerpus(\'' + row.ID + '\')">Hapus</button></td>' +
+        '<td style="padding:8px;"><button class="btn-aksi btn-aksi-edit" onclick="editKunjunganPerpus(\'' + row.ID + '\')">Edit</button> <button class="btn-aksi btn-aksi-hapus" onclick="hapusKunjunganPerpus(\'' + row.ID + '\')">Hapus</button></td>' +
         '</tr>';
     });
   });
@@ -3080,7 +3084,7 @@ function muatUsulanBuku() {
         '<td style="padding:8px;">' + (row.Pengusul || '-') + '</td>' +
         '<td style="padding:8px;">' + (row.Alasan || '-') + '</td>' +
         '<td style="padding:8px;">' + row.Status + '</td>' +
-        '<td style="padding:8px;"><button onclick="editUsulanBuku(\'' + row.ID + '\')">Edit</button> <button onclick="hapusUsulanBuku(\'' + row.ID + '\')">Hapus</button></td>' +
+        '<td style="padding:8px;"><button class="btn-aksi btn-aksi-edit" onclick="editUsulanBuku(\'' + row.ID + '\')">Edit</button> <button class="btn-aksi btn-aksi-hapus" onclick="hapusUsulanBuku(\'' + row.ID + '\')">Hapus</button></td>' +
         '</tr>';
     });
   });
@@ -3136,7 +3140,7 @@ function muatBukuRusak() {
         '<td style="padding:8px;">' + row.Kondisi + '</td>' +
         '<td style="padding:8px;">' + (row.Penyebab || '-') + '</td>' +
         '<td style="padding:8px;">' + (row.TindakLanjut || '-') + '</td>' +
-        '<td style="padding:8px;"><button onclick="editBukuRusak(\'' + row.ID + '\')">Edit</button> <button onclick="hapusBukuRusak(\'' + row.ID + '\')">Hapus</button></td>' +
+        '<td style="padding:8px;"><button class="btn-aksi btn-aksi-edit" onclick="editBukuRusak(\'' + row.ID + '\')">Edit</button> <button class="btn-aksi btn-aksi-hapus" onclick="hapusBukuRusak(\'' + row.ID + '\')">Hapus</button></td>' +
         '</tr>';
     });
   });
