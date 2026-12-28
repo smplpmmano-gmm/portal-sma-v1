@@ -17,9 +17,10 @@
   *{ box-sizing:border-box; margin:0; padding:0; }
   body{ font-family:'Segoe UI', system-ui, sans-serif; background:var(--cream); min-height:100vh; }
   .page-wrap{ max-width:1400px; margin:0 auto; padding:24px; }
-  .shell{ display:flex; border-radius:28px; overflow:hidden; box-shadow:0 25px 50px -12px rgba(27,42,74,0.25); background:#fff; min-height:860px; }
+  .shell{ display:flex; border-radius:28px; overflow:hidden; box-shadow:0 25px 50px -12px rgba(27,42,74,0.25); background:#fff; min-height:860px; position:relative; height:calc(100vh - 48px); }
 
-  .sidebar{ width:230px; flex-shrink:0; background:var(--navy); padding:28px 16px; display:flex; flex-direction:column; transition:width .28s cubic-bezier(.4,0,.2,1), padding .28s cubic-bezier(.4,0,.2,1), opacity .2s ease; overflow:hidden; white-space:nowrap; }
+  .sidebar{ width:230px; flex-shrink:0; background:var(--navy); padding:28px 16px; display:flex; flex-direction:column; transition:width .28s cubic-bezier(.4,0,.2,1), padding .28s cubic-bezier(.4,0,.2,1), opacity .2s ease; overflow:hidden; white-space:nowrap; height:100%; }
+  .brand, .role-tag{ flex-shrink:0; }
   .sidebar.collapsed{ width:0; padding-left:0; padding-right:0; opacity:0; }
   .sidebar.collapsed *{ pointer-events:none; }
   .sidebar-toggle{ width:38px; height:38px; border-radius:12px; border:none; background:var(--mustard-soft); color:var(--navy); cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:background .15s ease, transform .15s ease; }
@@ -31,7 +32,7 @@
   .brand-title{ color:#fff; font-weight:700; font-size:15px; line-height:1.2; }
   .brand-sub{ color:var(--mustard); font-size:11px; }
   .role-tag{ display:inline-block; align-self:flex-start; background:rgba(240,169,58,0.15); color:var(--mustard); font-size:10.5px; font-weight:700; letter-spacing:.06em; padding:4px 10px; border-radius:20px; margin:0 8px 18px; }
-  nav{ display:flex; flex-direction:column; gap:4px; font-size:14px; }
+  nav{ display:flex; flex-direction:column; gap:4px; font-size:14px; overflow-y:auto; flex:1 1 auto; min-height:0; padding-right:4px; }
   .nav-item{ display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:12px; color:rgba(255,255,255,0.8); text-decoration:none; transition:background .15s ease, transform .12s ease; position:relative; overflow:hidden; cursor:pointer; border:none; background:none; width:100%; text-align:left; font-family:inherit; font-size:14px; }
   .nav-grup{ font-size:10.5px; font-weight:700; letter-spacing:.08em; color:rgba(255,255,255,0.45); text-transform:uppercase; padding:14px 12px 4px; }
   .nav-item:hover{ background:rgba(255,255,255,0.08); }
@@ -40,7 +41,7 @@
   .nav-item svg{ flex-shrink:0; }
   @keyframes clickPulse{ 0%{ box-shadow:0 0 0 0 rgba(240,169,58,0.45); } 100%{ box-shadow:0 0 0 14px rgba(240,169,58,0); } }
   .pulse{ animation:clickPulse .5s ease-out; }
-  .sidebar-footer{ margin-top:auto; padding:0 8px; }
+  .sidebar-footer{ margin-top:auto; padding:0 8px; flex-shrink:0; }
   .user-card{ background:rgba(255,255,255,0.06); border-radius:12px; padding:12px; color:rgba(255,255,255,0.7); font-size:12px; }
   .user-card strong{ display:block; color:#fff; font-size:13px; margin-top:2px; }
 
@@ -162,7 +163,7 @@
 
   @media (max-width: 900px){
     html, body{ overflow-x:hidden; }
-    .shell{ flex-direction:column; }
+    .shell{ flex-direction:column; height:calc(100vh - 20px); }
     .page-wrap{ padding:12px; }
     main{ padding:18px; }
     .sidebar{ position:fixed; top:0; left:0; height:100vh; width:250px; z-index:200; padding:28px 16px; opacity:1; transform:translateX(-100%); transition:transform .28s cubic-bezier(.4,0,.2,1); }
@@ -333,11 +334,12 @@
 
       <div class="role-tag">GURU</div>
 
+      <button class="nav-item active" data-view="beranda" style="flex-shrink:0; margin-bottom:8px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Beranda
+      </button>
+
       <nav>
-        <button class="nav-item active" data-view="beranda">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-          Beranda
-        </button>
         <div class="nav-grup">Harian</div>
         <button class="nav-item" data-view="presensiDiri">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
