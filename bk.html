@@ -1699,8 +1699,8 @@ function muatAngketSesi() {
         '<td style="padding:8px;">' + row.SasaranKelas + '</td>' +
         '<td style="padding:8px;">' + batas.toLocaleString('id-ID') + '</td>' +
         '<td style="padding:8px;">' + statusTampil + '</td>' +
-        '<td style="padding:8px;"><button onclick="lihatRekapSesi(\'' + row.ID + '\', \'' + row.Judul.replace(/'/g, "\\'") + '\')">Lihat Rekap</button></td>' +
-        '<td style="padding:8px;">' + (row.Status === 'Aktif' ? '<button onclick="tutupSesiAngket(\'' + row.ID + '\')">Tutup</button>' : '-') + '</td>' +
+        '<td style="padding:8px;"><button class="btn-aksi btn-aksi-edit" onclick="lihatRekapSesi(\'' + row.ID + '\', \'' + row.Judul.replace(/'/g, "\\'") + '\')">Lihat Rekap</button></td>' +
+        '<td style="padding:8px;">' + (row.Status === 'Aktif' ? '<button class="btn-aksi btn-aksi-hapus" onclick="tutupSesiAngket(\'' + row.ID + '\')">Tutup</button>' : '-') + '</td>' +
         '</tr>';
     });
   });
@@ -1751,7 +1751,7 @@ function lihatRekapSesi(sesiId, judul) {
         '<td style="padding:8px;">' + row.PersenKebutuhan + '%</td>' +
         '<td style="padding:8px;">' + new Date(row.TanggalIsi).toLocaleDateString('id-ID') + '</td>' +
         '<td style="padding:8px;">' + (punyaHasil ?
-          row.KecerdasanDominan + ' <button onclick="alert(\'' + row.HasilTeks.replace(/'/g, "\\'").replace(/\n/g, ' ') + '\')">Lihat Detail</button>'
+          row.KecerdasanDominan + ' <button class="btn-aksi btn-aksi-edit" onclick="alert(\'' + row.HasilTeks.replace(/'/g, "\\'").replace(/\n/g, ' ') + '\')">Lihat Detail</button>'
           : '-') + '</td>' +
         '</tr>';
     });
@@ -2302,7 +2302,7 @@ function muatSiswaBinaan() {
         '<td style="padding:8px;">' + row.JumlahKonseling + '</td>' +
         '<td style="padding:8px;">' + row.JumlahKasus + '</td>' +
         '<td style="padding:8px;">' + (row.KecerdasanDominan ?
-          row.KecerdasanDominan + ' <button onclick="alert(\'' + row.HasilTeksMinat.replace(/'/g, "\\'").replace(/\n/g, ' ') + '\')">Lihat</button>'
+          row.KecerdasanDominan + ' <button class="btn-aksi btn-aksi-edit" onclick="alert(\'' + row.HasilTeksMinat.replace(/'/g, "\\'").replace(/\n/g, ' ') + '\')">Lihat</button>'
           : '<span style="color:var(--text-muted);">Belum isi</span>') + '</td>' +
         '</tr>';
     });
