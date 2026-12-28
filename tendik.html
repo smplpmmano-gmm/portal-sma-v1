@@ -21,10 +21,12 @@
     display:flex; border-radius:28px; overflow:hidden;
     box-shadow:0 25px 50px -12px rgba(27,42,74,0.25);
     background:#fff; min-height:860px; position:relative;
+    height:calc(100vh - 48px);
   }
 
   /* SIDEBAR */
-  .sidebar{ width:250px; flex-shrink:0; background:var(--navy); padding:28px 16px; display:flex; flex-direction:column; transition:width .2s ease; }
+  .sidebar{ width:250px; flex-shrink:0; background:var(--navy); padding:28px 16px; display:flex; flex-direction:column; transition:width .2s ease; height:100%; overflow:hidden; }
+  .brand, .role-tag{ flex-shrink:0; }
   .sidebar.collapsed{ width:76px; padding:28px 10px; }
   .sidebar.collapsed .brand-text, .sidebar.collapsed .role-tag, .sidebar.collapsed .nav-label, .sidebar.collapsed .user-card{ display:none; }
   .sidebar.collapsed .brand{ justify-content:center; }
@@ -42,7 +44,7 @@
     padding:4px 10px; border-radius:20px; margin:0 8px 18px;
   }
 
-  nav{ display:flex; flex-direction:column; gap:3px; font-size:13.5px; overflow-y:auto; padding-right:4px; }
+  nav{ display:flex; flex-direction:column; gap:3px; font-size:13.5px; overflow-y:auto; padding-right:4px; flex:1 1 auto; min-height:0; }
   nav::-webkit-scrollbar{ width:5px; }
   nav::-webkit-scrollbar-thumb{ background:rgba(255,255,255,0.15); border-radius:10px; }
   .nav-item{
@@ -56,7 +58,7 @@
   .nav-item.active{ background:var(--mustard); color:var(--navy); font-weight:600; }
   .nav-item svg{ flex-shrink:0; }
 
-  .sidebar-footer{ margin-top:16px; padding:0 8px; }
+  .sidebar-footer{ margin-top:16px; padding:0 8px; flex-shrink:0; }
   .user-card{ background:rgba(255,255,255,0.06); border-radius:12px; padding:12px; color:rgba(255,255,255,0.7); font-size:12px; }
   .user-card strong{ display:block; color:#fff; font-size:13px; margin-top:2px; }
 
@@ -237,6 +239,7 @@
   @media (max-width:900px){
     .page-wrap{ padding:10px; }
     main{ padding:16px; }
+    .shell{ height:calc(100vh - 20px); }
   }
   @media (max-width:640px){
     .data-table{ display:block; overflow-x:auto; -webkit-overflow-scrolling:touch; white-space:nowrap; }
