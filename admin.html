@@ -808,6 +808,27 @@
       <!-- ============ VIEW: PENGATURAN ============ -->
       <div class="view" id="view-pengaturan">
         <div class="feature-panel">
+          <h3>Tahun Ajaran &amp; Semester Aktif</h3>
+          <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:16px;">Berlaku otomatis di semua portal (Nilai, Perangkat Ajar, Rapor, dll). <strong>Otomatis</strong>: mengikuti kalender — Juli-Desember = Semester Ganjil, Januari-Juni = Semester Genap. <strong>Manual</strong>: Bapak tentukan sendiri Tahun Ajaran &amp; Semester-nya (tidak berubah sampai diganti lagi).</p>
+          <div id="semesterAktifInfo" style="background:var(--cream); border-radius:12px; padding:14px 16px; margin-bottom:16px; font-size:14px;">Memuat...</div>
+          <div class="form-grid">
+            <div class="form-group"><label>Mode</label>
+              <select id="taMode">
+                <option value="otomatis">Otomatis (ikuti kalender)</option>
+                <option value="manual">Manual (Admin tentukan sendiri)</option>
+              </select>
+            </div>
+            <div class="form-group" id="taManualWrap1" style="display:none;"><label>Tahun Ajaran (Manual)</label>
+              <input type="text" id="taManualTahun" placeholder="cth. 2026/2027">
+            </div>
+            <div class="form-group" id="taManualWrap2" style="display:none;"><label>Semester (Manual)</label>
+              <select id="taManualSemester"><option value="1">Ganjil</option><option value="2">Genap</option></select>
+            </div>
+          </div>
+          <button type="button" class="btn-primary" id="btnSimpanSemesterAktif">Simpan</button>
+          <div class="form-msg" id="msgSemesterAktif"></div>
+        </div>
+        <div class="feature-panel">
           <h3>Ubah Pengaturan</h3>
           <form id="formPengaturan">
             <div class="form-grid">
@@ -816,7 +837,6 @@
                   <option value="">Pilih pengaturan</option>
                   <option value="InfoSekolah">InfoSekolah</option>
                   <option value="Logo">Logo (URL)</option>
-                  <option value="TahunAjaranAktif">TahunAjaranAktif</option>
                   <option value="TempatRapor">TempatRapor (cth. Mano)</option>
                   <option value="TanggalRapor">TanggalRapor (cth. 18 Desember 2026)</option>
                   <option value="LatSekolah">LatSekolah (lintang, cth. -0.7893)</option>
@@ -1023,7 +1043,7 @@ document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
       if (target === 'jadwal') muatJadwal();
       if (target === 'pengumuman') muatPengumumanView();
       if (target === 'statistik') muatStatistikView();
-      if (target === 'pengaturan') muatPengaturan();
+      if (target === 'pengaturan') { muatPengaturan(); muatSemesterAktif(); }
       if (target === 'leger') muatLegerKelas();
     }
   });
@@ -1339,6 +1359,53 @@ async function muatStatistikView() {
     tbody.innerHTML = rows.map(k => `<tr><td>${esc(k)}</td><td>${perKelas[k]}</td></tr>`).join('');
   } catch (e) { tbody.innerHTML = '<tr><td colspan="2" class="empty-state">Gagal memuat data</td></tr>'; }
 }
+
+// =====================================================
+// TAHUN AJARAN & SEMESTER AKTIF
+// =====================================================
+async function muatSemesterAktif() {
+  const info = document.getElementById('semesterAktifInfo');
+  info.textContent = 'Memuat...';
+  try {
+    const hasil = await jsonpCall('semesterAktif_get');
+    if (!hasil.success) { info.textContent = 'Gagal memuat data'; return; }
+    const d = hasil.data;
+    const semLabel = String(d.semester) === '2' ? 'Genap' : 'Ganjil';
+    info.innerHTML = 'Saat ini aktif: <b>Tahun Ajaran ' + esc(d.tahun) + ', Semester ' + semLabel + '</b> &mdash; mode ' +
+      (d.mode === 'manual' ? '<b>Manual</b>' : '<b>Otomatis</b>');
+    document.getElementById('taMode').value = d.mode === 'manual' ? 'manual' : 'otomatis';
+    if (d.mode === 'manual') {
+      document.getElementById('taManualTahun').value = d.tahun;
+      document.getElementById('taManualSemester').value = String(d.semester);
+    }
+    toggleTaManualWrap();
+  } catch (e) { info.textContent = 'Gagal terhubung ke server'; }
+}
+function toggleTaManualWrap() {
+  const manual = document.getElementById('taMode').value === 'manual';
+  document.getElementById('taManualWrap1').style.display = manual ? '' : 'none';
+  document.getElementById('taManualWrap2').style.display = manual ? '' : 'none';
+}
+document.getElementById('taMode').addEventListener('change', toggleTaManualWrap);
+document.getElementById('btnSimpanSemesterAktif').addEventListener('click', async () => {
+  const msg = document.getElementById('msgSemesterAktif');
+  const btn = document.getElementById('btnSimpanSemesterAktif');
+  const mode = document.getElementById('taMode').value;
+  if (mode === 'manual' && !document.getElementById('taManualTahun').value.trim()) {
+    msg.textContent = 'Isi Tahun Ajaran manual dulu'; msg.className = 'form-msg error'; return;
+  }
+  btn.disabled = true; msg.textContent = ''; msg.className = 'form-msg';
+  try {
+    await jsonpCall('pengaturan_save', { key: 'TahunAjaranMode', value: mode });
+    if (mode === 'manual') {
+      await jsonpCall('pengaturan_save', { key: 'TahunAjaranManual', value: document.getElementById('taManualTahun').value.trim() });
+      await jsonpCall('pengaturan_save', { key: 'SemesterManual', value: document.getElementById('taManualSemester').value });
+    }
+    msg.textContent = 'Tersimpan'; msg.className = 'form-msg success';
+    muatSemesterAktif();
+  } catch (err) { msg.textContent = 'Gagal terhubung ke server'; msg.className = 'form-msg error'; }
+  btn.disabled = false;
+});
 
 // =====================================================
 // PENGATURAN

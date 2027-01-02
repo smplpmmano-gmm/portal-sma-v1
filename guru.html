@@ -1728,6 +1728,22 @@ muatPengumuman();
 muatKalender();
 muatNotifikasi();
 muatInfoPiket();
+terapkanSemesterAktif();
+
+// Isi otomatis Semester & Tahun Ajaran aktif (ikut Pengaturan Admin: otomatis kalender / manual) ke semua
+// form yang punya field Semester/Tahun Ajaran. Tetap bisa diubah manual sesudahnya kalau perlu lihat data lama.
+async function terapkanSemesterAktif() {
+  try {
+    const hasil = await jsonpCall('semesterAktif_get');
+    if (!hasil.success) return;
+    const sem = String(hasil.data.semester);
+    const tahun = hasil.data.tahun;
+    const isiSemester = (id) => { const el = document.getElementById(id); if (el) el.value = sem; };
+    const isiTahun = (id) => { const el = document.getElementById(id); if (el) el.value = tahun; };
+    ['nilaiSemester', 'ctpSemester', 'paSemester', 'cwkSemester', 'raporSemester'].forEach(isiSemester);
+    ['ctpTahunAjaran', 'paTahunAjaran', 'cwkTahunAjaran', 'raporTahunAjaran'].forEach(isiTahun);
+  } catch (e) {}
+}
 
 async function muatInfoPiket() {
   try {
