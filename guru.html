@@ -560,7 +560,7 @@
       <div class="view" id="view-nilai">
         <div class="feature-panel">
           <h3>Input Nilai Kelas</h3>
-          <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:16px;">Struktur Kurikulum Merdeka: Formatif (TP1–TP5) <strong>tidak dihitung</strong> ke Nilai Akhir — TP hanya jadi deskripsi capaian kompetensi di menu Capaian TP Otomatis &amp; Rapor. Nilai Akhir dihitung otomatis dari rata-rata Sumatif Lingkup Materi (SLM1–SLM5), STS, SAS, dan persentase Kehadiran per mapel.</p>
+          <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:16px;">Struktur Kurikulum Merdeka: Formatif (TP1–TP5) <strong>tidak dihitung</strong> ke Nilai Akhir — TP hanya jadi deskripsi capaian kompetensi di menu Capaian TP Otomatis &amp; Rapor. Nilai Akhir dihitung otomatis dari rata-rata Sumatif Lingkup Materi (SLM1–SLM5), STS, SAS, dan persentase Kehadiran per mapel. Khusus Formatif (TP1–TP5): setiap TP bisa diisi untuk maks. 3 pertemuan — boleh isi 1, 2, atau 3 — dan sistem otomatis merata-ratakan yang terisi jadi nilai TP tersebut.</p>
           <div class="form-grid">
             <div class="form-group"><label>Kelas</label>
               <select id="nilaiKelas"><option value="">Pilih kelas</option></select>
@@ -588,7 +588,7 @@
           <div id="nilaiDaftarWrap" style="margin-top:20px; display:none;">
             <div class="table-wrap">
               <table class="data-table" id="tableNilaiInput">
-                <thead><tr><th>NISN</th><th>Nama</th><th id="thKomponenNilai">Nilai</th></tr></thead>
+                <thead><tr id="theadNilaiInput"><th>NISN</th><th>Nama</th><th id="thKomponenNilai">Nilai</th></tr></thead>
                 <tbody></tbody>
               </table>
             </div>
@@ -1388,35 +1388,43 @@ document.getElementById('btnLihatCapaianTP').addEventListener('click', async () 
   }
 });
 
+function isKomponenTP(komponen) { return /^TP[1-5]$/.test(komponen); }
+
 document.getElementById('btnTampilkanNilai').addEventListener('click', async () => {
   const kelas = document.getElementById('nilaiKelas').value;
   const mapel = document.getElementById('nilaiMapel').value;
   const komponen = document.getElementById('nilaiKomponen').value;
   const wrap = document.getElementById('nilaiDaftarWrap');
   const tbody = document.querySelector('#tableNilaiInput tbody');
+  const theadRow = document.getElementById('theadNilaiInput');
   const msg = document.getElementById('msgNilai');
   msg.textContent = '';
 
   if (!kelas || !mapel) { msg.textContent = 'Pilih kelas dan mata pelajaran dulu'; msg.className = 'form-msg error'; return; }
 
-  document.getElementById('thKomponenNilai').textContent = 'Nilai ' + komponen;
+  const isTP = isKomponenTP(komponen);
+  const kolSpan = isTP ? 5 : 3;
+  theadRow.innerHTML = isTP
+    ? `<th>NISN</th><th>Nama</th><th>${komponen} - Pertemuan 1</th><th>${komponen} - Pertemuan 2</th><th>${komponen} - Pertemuan 3</th>`
+    : `<th>NISN</th><th>Nama</th><th id="thKomponenNilai">Nilai ${komponen}</th>`;
   wrap.style.display = 'block';
-  tbody.innerHTML = '<tr><td colspan="3" class="empty-state">Memuat...</td></tr>';
+  tbody.innerHTML = `<tr><td colspan="${kolSpan}" class="empty-state">Memuat...</td></tr>`;
   try {
     const hasil = await jsonpCall('siswa_list', { kelas });
     if (!hasil.success || !hasil.data.length) {
-      tbody.innerHTML = '<tr><td colspan="3" class="empty-state">Belum ada siswa di kelas ini</td></tr>';
+      tbody.innerHTML = `<tr><td colspan="${kolSpan}" class="empty-state">Belum ada siswa di kelas ini</td></tr>`;
       return;
     }
+    const inputTd = (cls) => `<td><input type="number" class="nilai-input ${cls}" min="0" max="100" style="width:70px; padding:6px 8px; border-radius:8px; border:1px solid var(--border);"></td>`;
     tbody.innerHTML = hasil.data.map(s => `
       <tr data-nisn="${esc(s.NISN)}">
         <td>${esc(s.NISN)}</td>
         <td>${esc(s.Nama)}</td>
-        <td><input type="number" class="nilai-input" min="0" max="100" style="width:80px; padding:6px 8px; border-radius:8px; border:1px solid var(--border);"></td>
+        ${isTP ? (inputTd('nilai-input-1') + inputTd('nilai-input-2') + inputTd('nilai-input-3')) : inputTd('nilai-input-1')}
       </tr>
     `).join('');
   } catch (e) {
-    tbody.innerHTML = '<tr><td colspan="3" class="empty-state">Gagal memuat siswa</td></tr>';
+    tbody.innerHTML = `<tr><td colspan="${kolSpan}" class="empty-state">Gagal memuat siswa</td></tr>`;
   }
 });
 
@@ -1432,23 +1440,34 @@ document.getElementById('btnSimpanNilaiKelas').addEventListener('click', async (
   const baris = document.querySelectorAll('#tableNilaiInput tbody tr[data-nisn]');
   if (!baris.length) { msg.textContent = 'Tidak ada siswa untuk disimpan'; msg.className = 'form-msg error'; return; }
 
-  const daftar = Array.from(baris)
-    .map(tr => ({ nisn: tr.dataset.nisn, nilai: tr.querySelector('.nilai-input').value }))
-    .filter(d => d.nilai !== '');
+  const isTP = isKomponenTP(komponen);
+  const subKomponen = isTP ? [komponen, komponen + '_2', komponen + '_3'] : [komponen];
+  const kelasInput = ['nilai-input-1', 'nilai-input-2', 'nilai-input-3'];
 
-  if (!daftar.length) { msg.textContent = 'Belum ada nilai yang diisi'; msg.className = 'form-msg error'; return; }
+  const daftarPerSub = subKomponen.map((kk, i) => Array.from(baris)
+    .map(tr => {
+      const el = tr.querySelector('.' + kelasInput[i]);
+      return { nisn: tr.dataset.nisn, nilai: el ? el.value : '' };
+    })
+    .filter(d => d.nilai !== ''));
+
+  if (!daftarPerSub.some(d => d.length)) { msg.textContent = 'Belum ada nilai yang diisi'; msg.className = 'form-msg error'; return; }
 
   btn.disabled = true; msg.textContent = ''; msg.className = 'form-msg';
   try {
-    const hasil = await jsonpCall('nilai_input_bulk', {
-      mapel, semester, komponen, nip: SESI.refID, data: JSON.stringify(daftar)
-    });
-    msg.textContent = hasil.success ? hasil.message : hasil.error;
-    msg.className = 'form-msg ' + (hasil.success ? 'success' : 'error');
-    if (hasil.success) {
-      dataDimuat.nilai = false;
-      muatNilai();
+    let totalTersimpan = 0;
+    for (let i = 0; i < subKomponen.length; i++) {
+      if (!daftarPerSub[i].length) continue;
+      const hasil = await jsonpCall('nilai_input_bulk', {
+        mapel, semester, komponen: subKomponen[i], nip: SESI.refID, data: JSON.stringify(daftarPerSub[i])
+      });
+      if (!hasil.success) { msg.textContent = hasil.error; msg.className = 'form-msg error'; btn.disabled = false; return; }
+      totalTersimpan += daftarPerSub[i].length;
     }
+    msg.textContent = 'Nilai ' + komponen + ' tersimpan (' + totalTersimpan + ' entri)';
+    msg.className = 'form-msg success';
+    dataDimuat.nilai = false;
+    muatNilai();
   } catch (err) { msg.textContent = 'Gagal terhubung ke server'; msg.className = 'form-msg error'; }
   btn.disabled = false;
 });
